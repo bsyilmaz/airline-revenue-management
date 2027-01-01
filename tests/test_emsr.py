@@ -3,7 +3,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 from scipy.stats import poisson
 
-from airline_rm.control.emsr import emsr_b_protection, littlewood
+from airline_rm.control.emsr import emsr_a_protection, emsr_b_protection, littlewood
 
 
 @given(st.floats(0, 80), st.floats(0.01, 1.0))
@@ -50,3 +50,13 @@ def test_no_future_demand_means_no_protection() -> None:
 def test_unsorted_fares_are_rejected() -> None:
     with pytest.raises(ValueError, match="decreasing"):
         emsr_b_protection([100, 200], [1, 1])
+
+
+def test_both_heuristics_agree_for_two_classes() -> None:
+    fares, means = [200.0, 100.0], [12.0, 40.0]
+    assert emsr_a_protection(fares, means) == emsr_b_protection(fares, means)
+
+
+def test_emsr_a_protects_more_when_classes_can_offset_each_other() -> None:
+    fares, means = [110.0, 105.0, 100.0, 40.0], [10.0, 10.0, 10.0, 50.0]
+    assert emsr_a_protection(fares, means)[-1] > emsr_b_protection(fares, means)[-1]

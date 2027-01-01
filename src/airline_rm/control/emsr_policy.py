@@ -1,14 +1,16 @@
-"""EMSR-b as a seat inventory policy."""
+"""EMSR heuristics as seat inventory policies."""
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
 from airline_rm.api.errors import ScenarioError
 from airline_rm.api.scenario import Scenario
 from airline_rm.api.types import Event, InventoryView, Offer, ShoppingRequest
-from airline_rm.control.emsr import emsr_b_protection
+from airline_rm.control.emsr import emsr_a_protection, emsr_b_protection
 from airline_rm.control.fcfs import filed_offers
+
+Protection = Callable[[Sequence[float], Sequence[float]], tuple[int, ...]]
 
 
 class EMSRbPolicy:
@@ -19,9 +21,11 @@ class EMSRbPolicy:
     forecast error.
     """
 
+    protection: Protection = staticmethod(emsr_b_protection)
+
     def __init__(self, scenario: Scenario, updates: int = 1) -> None:
         if len(scenario.capacity) != 1:
-            raise ScenarioError("EMSR-b controls exactly one leg")
+            raise ScenarioError("EMSR controls exactly one leg")
         if not 1 <= updates <= scenario.periods:
             raise ValueError("updates must be between 1 and the number of periods")
         order = sorted(range(len(scenario.products)), key=lambda j: -scenario.products[j].fare)
@@ -29,7 +33,7 @@ class EMSRbPolicy:
         self._leg = next(iter(scenario.capacity))
         self._starts = np.linspace(0, scenario.periods, updates, endpoint=False).astype(np.int64)
         self._levels: list[Sequence[int]] = [
-            (0, *emsr_b_protection(fares, [float(scenario.remaining_demand[t, j]) for j in order]))
+            (0, *self.protection(fares, [float(scenario.remaining_demand[t, j]) for j in order]))
             for t in self._starts
         ]
         offers = filed_offers(scenario)
@@ -47,3 +51,9 @@ class EMSRbPolicy:
 
     def observe(self, event: Event) -> None:
         return None
+
+
+class EMSRaPolicy(EMSRbPolicy):
+    """Same control with EMSR-a protection levels."""
+
+    protection: Protection = staticmethod(emsr_a_protection)

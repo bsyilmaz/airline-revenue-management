@@ -2,7 +2,7 @@ import pytest
 
 from airline_rm.api.types import InventoryView, MarketContext, ShoppingRequest
 from airline_rm.control.dp_policy import DPPolicy
-from airline_rm.control.emsr_policy import EMSRbPolicy
+from airline_rm.control.emsr_policy import EMSRaPolicy, EMSRbPolicy
 from airline_rm.control.fcfs import FCFS
 from airline_rm.demand.reference import s1_single_leg
 from airline_rm.sim.engine import simulate
@@ -42,3 +42,12 @@ def test_orders_between_no_control_and_the_optimum() -> None:
 def test_update_count_is_validated(updates: int) -> None:
     with pytest.raises(ValueError, match="updates"):
         EMSRbPolicy(s1_single_leg(), updates)
+
+
+def test_emsr_a_policy_uses_its_own_levels() -> None:
+    scenario = s1_single_leg(1.0)
+    a, b = (
+        simulate(scenario, {"p": kind(scenario, 5)}, n_departures=40, seed=9).revenue
+        for kind in (EMSRaPolicy, EMSRbPolicy)
+    )
+    assert (a != b).any()
