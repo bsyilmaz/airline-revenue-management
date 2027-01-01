@@ -1,0 +1,49 @@
+"""EMSR-b as a seat inventory policy."""
+
+from collections.abc import Sequence
+
+import numpy as np
+
+from airline_rm.api.errors import ScenarioError
+from airline_rm.api.scenario import Scenario
+from airline_rm.api.types import Event, InventoryView, Offer, ShoppingRequest
+from airline_rm.control.emsr import emsr_b_protection
+from airline_rm.control.fcfs import filed_offers
+
+
+class EMSRbPolicy:
+    """Nested control with protection levels recomputed at data-collection points.
+
+    ``updates`` is the number of equally spaced points, the first one at the start of sales.
+    The demand forecast is the scenario's true mean, so results isolate the control rule from
+    forecast error.
+    """
+
+    def __init__(self, scenario: Scenario, updates: int = 1) -> None:
+        if len(scenario.capacity) != 1:
+            raise ScenarioError("EMSR-b controls exactly one leg")
+        if not 1 <= updates <= scenario.periods:
+            raise ValueError("updates must be between 1 and the number of periods")
+        order = sorted(range(len(scenario.products)), key=lambda j: -scenario.products[j].fare)
+        fares = [scenario.products[j].fare for j in order]
+        self._leg = next(iter(scenario.capacity))
+        self._starts = np.linspace(0, scenario.periods, updates, endpoint=False).astype(np.int64)
+        self._levels: list[Sequence[int]] = [
+            (0, *emsr_b_protection(fares, [float(scenario.remaining_demand[t, j]) for j in order]))
+            for t in self._starts
+        ]
+        offers = filed_offers(scenario)
+        self._offers = tuple(offers[j] for j in order)
+        self._hash = scenario.scenario_hash
+
+    def reset(self, scenario: Scenario, rng: np.random.Generator) -> None:
+        if scenario.scenario_hash != self._hash:
+            raise ScenarioError("the policy was built for a different scenario")
+
+    def offer(self, req: ShoppingRequest, inv: InventoryView) -> tuple[Offer, ...]:
+        levels = self._levels[int(np.searchsorted(self._starts, inv.t, side="right")) - 1]
+        seats = inv.remaining[self._leg]
+        return tuple(o for o, y in zip(self._offers, levels, strict=True) if seats > y)
+
+    def observe(self, event: Event) -> None:
+        return None
