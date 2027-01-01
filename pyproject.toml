@@ -7,6 +7,9 @@ license = "MIT"
 requires-python = ">=3.12"
 dependencies = ["numpy>=2.0", "scipy>=1.14"]
 
+[project.scripts]
+airline-rm = "airline_rm.cli:main"
+
 [dependency-groups]
 dev = ["hypothesis>=6.100", "mypy>=1.11", "pytest>=8", "ruff>=0.6", "scipy-stubs>=1.14"]
 
