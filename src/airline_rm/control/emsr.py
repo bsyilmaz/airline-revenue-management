@@ -1,5 +1,8 @@
 """Seat protection with Littlewood's rule and EMSR-b, assuming Poisson demand."""
 
+from collections.abc import Sequence
+from itertools import pairwise
+
 from scipy.stats import poisson
 
 
@@ -22,3 +25,24 @@ def littlewood(high_fare: float, low_fare: float, high_mean: float) -> int:
     while poisson.sf(y, high_mean) > ratio:
         y += 1
     return y
+
+
+def emsr_b_protection(fares: Sequence[float], means: Sequence[float]) -> tuple[int, ...]:
+    """Nested protection levels ``y_1 <= ... <= y_{n-1}``, fares in decreasing order.
+
+    Classes ``1..i`` are merged into one class with their demand-weighted average fare, then
+    Littlewood's rule is applied against class ``i + 1``.
+    """
+    if len(fares) != len(means) or not fares:
+        raise ValueError("fares and means must be non-empty and of equal length")
+    if any(a <= b for a, b in pairwise(fares)):
+        raise ValueError("fares must be strictly decreasing")
+    levels: list[int] = []
+    for i in range(1, len(fares)):
+        demand = sum(means[:i])
+        level = 0
+        if demand > 0:
+            average = sum(f * m for f, m in zip(fares[:i], means[:i], strict=True)) / demand
+            level = littlewood(max(average, fares[i]), fares[i], demand)
+        levels.append(max(level, levels[-1] if levels else 0))
+    return tuple(levels)

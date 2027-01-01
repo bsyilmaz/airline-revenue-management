@@ -3,7 +3,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 from scipy.stats import poisson
 
-from airline_rm.control.emsr import littlewood
+from airline_rm.control.emsr import emsr_b_protection, littlewood
 
 
 @given(st.floats(0, 80), st.floats(0.01, 1.0))
@@ -28,3 +28,25 @@ def test_equal_fares_need_no_protection() -> None:
 def test_invalid_input(args: tuple[float, float, float]) -> None:
     with pytest.raises(ValueError, match=r"fare|demand"):
         littlewood(*args)
+
+
+def test_emsr_b_reduces_to_littlewood_for_two_classes() -> None:
+    assert emsr_b_protection([200, 100], [12.0, 40.0]) == (littlewood(200, 100, 12.0),)
+
+
+@given(st.lists(st.floats(0, 40), min_size=4, max_size=4), st.floats(0.5, 20))
+def test_levels_are_nested_and_ignore_the_currency(means: list[float], scale: float) -> None:
+    fares = [500.0, 320.0, 200.0, 120.0]
+    levels = emsr_b_protection(fares, means)
+    assert list(levels) == sorted(levels)
+    scaled = emsr_b_protection([f * scale for f in fares], means)
+    assert all(abs(a - b) <= 1 for a, b in zip(levels, scaled, strict=True))
+
+
+def test_no_future_demand_means_no_protection() -> None:
+    assert emsr_b_protection([3, 2, 1], [0, 0, 0]) == (0, 0)
+
+
+def test_unsorted_fares_are_rejected() -> None:
+    with pytest.raises(ValueError, match="decreasing"):
+        emsr_b_protection([100, 200], [1, 1])
