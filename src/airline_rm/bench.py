@@ -1,25 +1,37 @@
 """Reproducible experiments. Every published number comes from here."""
 
+import os
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass
 
 from airline_rm import __version__
 from airline_rm.api.protocols import SellerPolicy
+from airline_rm.api.scenario import Scenario
+from airline_rm.api.tables import BidPriceTable
 from airline_rm.bounds.single_leg import hindsight_revenue
+from airline_rm.control.cost_policy import CostPolicy
+from airline_rm.control.decomposition import decompose
+from airline_rm.control.dlp import solve_dlp
+from airline_rm.control.dp_leg import solve_leg
 from airline_rm.control.dp_policy import DPPolicy
 from airline_rm.control.emsr_policy import EMSRaPolicy, EMSRbPolicy
 from airline_rm.control.fcfs import FCFS
+from airline_rm.control.network_dp import ExactNetworkCost
 from airline_rm.control.partition import PartitionPolicy
-from airline_rm.demand.reference import s1_single_leg
+from airline_rm.demand.reference import s1_single_leg, s3_two_legs
 from airline_rm.sim.engine import simulate
 from airline_rm.stats.compare import paired_gain
 
 S1_FACTORS = (0.5, 0.8, 1.0, 1.2, 1.5)
+S3_FACTORS = (0.8, 1.2, 1.6)
+FORECAST_RATIOS = (0.7, 0.85, 1.0, 1.15, 1.3)
+FORECAST_DEMAND = 1.2
 
 
 @dataclass(frozen=True, slots=True)
 class Row:
-    demand_factor: float
+    case: float
     policy: str
     mean_revenue: float
     gain: float
@@ -32,6 +44,7 @@ class Row:
 @dataclass(frozen=True, slots=True)
 class Report:
     experiment: str
+    case_label: str
     version: str
     seed: int
     departures: int
@@ -41,62 +54,100 @@ class Report:
         return asdict(self)
 
 
+def _measure(
+    case: float,
+    scenario: Scenario,
+    policies: dict[str, SellerPolicy],
+    optimum: float,
+    departures: int,
+    seed: int,
+    bounds: dict[str, float],
+) -> list[Row]:
+    """Simulate FCFS and every given policy on the same customers."""
+    base = simulate(scenario, {"FCFS": FCFS()}, n_departures=departures, seed=seed)
+    results = {"FCFS": base} | {
+        name: simulate(scenario, {name: policy}, n_departures=departures, seed=seed)
+        for name, policy in policies.items()
+    }
+    rows = []
+    for name, result in results.items():
+        gain = paired_gain(result, base)
+        mean = float(result.revenue.mean())
+        share = mean / optimum
+        rows.append(
+            Row(case, name, mean, gain.estimate, gain.low, gain.high, share, result.load_factor)
+        )
+    nan = float("nan")
+    for name, bound in bounds.items():
+        gain_of_bound = bound / float(base.revenue.mean()) - 1
+        rows.append(Row(case, name, bound, gain_of_bound, nan, nan, bound / optimum, nan))
+    return rows
+
+
 def _s1_rows(factor: float, departures: int, seed: int) -> list[Row]:
     scenario = s1_single_leg(factor)
     optimal = DPPolicy(scenario)
-    value = optimal.solution.expected_revenue
     policies: dict[str, SellerPolicy] = {
-        "FCFS": FCFS(),
         "Fixed partition": PartitionPolicy(scenario),
         "EMSR-a, 20 updates": EMSRaPolicy(scenario, 20),
         "EMSR-b, set once": EMSRbPolicy(scenario, 1),
         "EMSR-b, 20 updates": EMSRbPolicy(scenario, 20),
         "Dynamic program": optimal,
     }
-    results = {
-        name: simulate(scenario, {name: policy}, n_departures=departures, seed=seed)
-        for name, policy in policies.items()
-    }
-    rows = []
-    for name, result in results.items():
-        gain = paired_gain(result, results["FCFS"])
-        mean = float(result.revenue.mean())
-        rows.append(
-            Row(
-                factor,
-                name,
-                mean,
-                gain.estimate,
-                gain.low,
-                gain.high,
-                mean / value,
-                result.load_factor,
-            )
-        )
     bound = float(hindsight_revenue(scenario, n_departures=departures, seed=seed).mean())
-    base = float(results["FCFS"].revenue.mean())
-    share = bound / value
-    rows.append(
-        Row(
-            factor,
-            "Perfect hindsight (bound)",
-            bound,
-            bound / base - 1,
-            float("nan"),
-            float("nan"),
-            share,
-            float("nan"),
-        )
+    value = optimal.solution.expected_revenue
+    bounds = {"Perfect hindsight (bound)": bound}
+    return _measure(factor, scenario, policies, value, departures, seed, bounds)
+
+
+def _s3_rows(factor: float, departures: int, seed: int) -> list[Row]:
+    scenario = s3_two_legs(factor)
+    exact = ExactNetworkCost(scenario)
+    linear = solve_dlp(scenario)
+    split = decompose(scenario, linear.duals)
+    policies: dict[str, SellerPolicy] = {
+        "Fixed bid prices (DLP)": CostPolicy(BidPriceTable.constant(scenario, linear.duals)),
+        "Decomposition by leg": CostPolicy(split.table),
+        "Exact network program": CostPolicy(exact),
+    }
+    bounds = {"Decomposition (bound)": split.upper_bound, "Linear program (bound)": linear.value}
+    return _measure(factor, scenario, policies, exact.expected_revenue, departures, seed, bounds)
+
+
+def _forecast_rows(ratio: float, departures: int, seed: int) -> list[Row]:
+    scenario = s1_single_leg(FORECAST_DEMAND)
+    believed = scenario.with_demand(ratio)
+    policies: dict[str, SellerPolicy] = {
+        "EMSR-b, 20 updates": EMSRbPolicy(scenario, 20, forecast=believed),
+        "Dynamic program": DPPolicy(scenario, forecast=believed),
+    }
+    value = solve_leg(scenario).expected_revenue
+    return _measure(ratio, scenario, policies, value, departures, seed, {})
+
+
+@dataclass(frozen=True, slots=True)
+class Experiment:
+    name: str
+    case_label: str
+    cases: tuple[float, ...]
+    worker: Callable[[float, int, int], list[Row]]
+
+    def run(self, departures: int, seed: int) -> Report:
+        """One process per case; the result does not depend on the number of processes."""
+        with ProcessPoolExecutor(min(len(self.cases), os.cpu_count() or 1)) as pool:
+            jobs = [pool.submit(self.worker, case, departures, seed) for case in self.cases]
+            rows = tuple(row for job in jobs for row in job.result())
+        return Report(self.name, self.case_label, __version__, seed, departures, rows)
+
+
+EXPERIMENTS = {
+    e.name: e
+    for e in (
+        Experiment("s1", "Demand", S1_FACTORS, _s1_rows),
+        Experiment("s3", "Demand", S3_FACTORS, _s3_rows),
+        Experiment("forecast", "Forecast / truth", FORECAST_RATIOS, _forecast_rows),
     )
-    return rows
-
-
-def run_s1(departures: int = 4000, seed: int = 20270101) -> Report:
-    """Single leg, four classes, known demand distribution."""
-    with ProcessPoolExecutor(max_workers=len(S1_FACTORS)) as pool:
-        jobs = [pool.submit(_s1_rows, f, departures, seed) for f in S1_FACTORS]
-        rows = tuple(row for job in jobs for row in job.result())
-    return Report("s1", __version__, seed, departures, rows)
+}
 
 
 def _percent(x: float) -> str:
@@ -108,19 +159,16 @@ def to_markdown(report: Report) -> str:
         f"<!-- generated by `airline-rm bench {report.experiment}`; do not edit -->",
         f"Seed {report.seed}, {report.departures} departures per row, synthetic demand.",
         "",
-        "| Demand | Policy | Revenue vs FCFS (95% CI) | Share of exact optimum | Load factor |",
+        f"| {report.case_label} | Policy | Revenue vs FCFS (95% CI) | Share of exact optimum "
+        "| Load factor |",
         "|---|---|---|---|---|",
     ]
     for r in report.rows:
-        interval = (
-            ""
-            if r.gain_low != r.gain_low
-            else (f" ({_percent(r.gain_low)}, {_percent(r.gain_high)})")
-        )
+        interval = ""
+        if r.gain_low == r.gain_low:
+            interval = f" ({_percent(r.gain_low)}, {_percent(r.gain_high)})"
         gain = "baseline" if r.policy == "FCFS" else _percent(r.gain) + interval
         load = "n/a" if r.load_factor != r.load_factor else f"{100 * r.load_factor:.1f}%"
-        lines.append(
-            f"| {r.demand_factor:g} | {r.policy} | {gain} | {100 * r.share_of_optimum:.1f}% "
-            f"| {load} |"
-        )
+        share = f"{100 * r.share_of_optimum:.1f}%"
+        lines.append(f"| {r.case:g} | {r.policy} | {gain} | {share} | {load} |")
     return "\n".join(lines) + "\n"
