@@ -7,13 +7,14 @@ from airline_rm import __version__
 from airline_rm.api.protocols import SellerPolicy
 from airline_rm.bounds.single_leg import hindsight_revenue
 from airline_rm.control.dp_policy import DPPolicy
-from airline_rm.control.emsr_policy import EMSRbPolicy
+from airline_rm.control.emsr_policy import EMSRaPolicy, EMSRbPolicy
 from airline_rm.control.fcfs import FCFS
+from airline_rm.control.partition import PartitionPolicy
 from airline_rm.demand.reference import s1_single_leg
 from airline_rm.sim.engine import simulate
 from airline_rm.stats.compare import paired_gain
 
-S1_FACTORS = (0.8, 1.0, 1.2, 1.5)
+S1_FACTORS = (0.5, 0.8, 1.0, 1.2, 1.5)
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,6 +47,8 @@ def _s1_rows(factor: float, departures: int, seed: int) -> list[Row]:
     value = optimal.solution.expected_revenue
     policies: dict[str, SellerPolicy] = {
         "FCFS": FCFS(),
+        "Fixed partition": PartitionPolicy(scenario),
+        "EMSR-a, 20 updates": EMSRaPolicy(scenario, 20),
         "EMSR-b, set once": EMSRbPolicy(scenario, 1),
         "EMSR-b, 20 updates": EMSRbPolicy(scenario, 20),
         "Dynamic program": optimal,
