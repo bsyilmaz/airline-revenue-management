@@ -1,0 +1,34 @@
+[project]
+name = "airline-rm"
+version = "0.1.0.dev0"
+description = "Airline revenue management engine with exact benchmarks"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = ["numpy>=2.0", "scipy>=1.14"]
+
+[dependency-groups]
+dev = ["hypothesis>=6.100", "mypy>=1.11", "pytest>=8", "ruff>=0.6", "scipy-stubs>=1.14"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/airline_rm"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "NPY", "RUF"]
+ignore = ["RUF002", "RUF003"]
+
+[tool.mypy]
+strict = true
+packages = ["airline_rm"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
