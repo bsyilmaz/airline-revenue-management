@@ -59,7 +59,7 @@ How to read this:
 - **FCFS** sells to whoever comes first. Cheap demand arrives early here, so it fills the plane with the lowest fares. That makes it a weak baseline, and the large gains should not be read as what an airline would earn by switching methods.
 - At demand 0.5 the flight has empty seats, and control is worth nothing. A fixed partition even loses 10%, because it refuses passengers while seats stay empty.
 - **EMSR-a and EMSR-b** with 20 updates stay within 1% of the optimum and are practically tied on this scenario.
-- **EMSR-b set once** is worse than a simple fixed partition. Its protection levels are never lowered after high-fare seats have been sold, so it keeps holding seats for passengers who already booked.
+- **EMSR-b set once** is worse than a simple fixed partition whenever demand exceeds capacity (0.8 and above). Its protection levels are never lowered after high-fare seats have been sold, so it keeps holding seats for passengers who already booked.
 - **Dynamic program** is the exact optimum for this simulator. Simulated means agree with the computed value, which is an end-to-end check of both.
 
 ## Two flights with connecting passengers

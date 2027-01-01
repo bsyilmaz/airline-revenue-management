@@ -58,7 +58,7 @@ Nasıl okunmalı:
 - **FCFS** ilk gelene satar. Burada ucuz talep erken geldiği için uçak en düşük ücretlerle dolar. Bu zayıf bir karşılaştırma noktasıdır; büyük artışlar, bir havayolunun yöntem değiştirerek kazanacağı tutar olarak okunmamalıdır.
 - Talep 0,5 iken uçakta boş koltuk kalır ve kontrolün değeri sıfırdır. Sabit bölüştürme %10 kaybettirir, çünkü koltuklar boşken yolcu reddeder.
 - **EMSR-a ve EMSR-b** 20 güncellemeyle optimumun en fazla %1 altında kalır ve bu senaryoda neredeyse eşittir.
-- **Bir kez hesaplanan EMSR-b**, basit sabit bölüştürmeden kötüdür. Pahalı koltuklar satıldıktan sonra koruma düzeyi düşürülmediği için, zaten bilet almış yolcular adına koltuk tutmaya devam eder.
+- **Bir kez hesaplanan EMSR-b**, talep kapasiteyi aştığında (0,8 ve üstü) basit sabit bölüştürmeden kötüdür. Pahalı koltuklar satıldıktan sonra koruma düzeyi düşürülmediği için, zaten bilet almış yolcular adına koltuk tutmaya devam eder.
 - **Dinamik program** bu simülatör için kesin optimumdur. Simülasyon ortalamaları hesaplanan değerle uyuşur.
 
 ## Aktarmalı yolcularla iki uçuş
