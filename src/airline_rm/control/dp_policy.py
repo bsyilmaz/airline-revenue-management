@@ -10,10 +10,13 @@ from airline_rm.control.fcfs import filed_offers
 
 
 class DPPolicy:
-    """Offer every product whose fare covers the value of the seat it takes."""
+    """Offer every product whose fare covers the value of the seat it takes.
 
-    def __init__(self, scenario: Scenario) -> None:
-        self.solution: LegSolution = solve_leg(scenario)
+    With ``forecast`` the table is solved for believed demand while real demand may differ.
+    """
+
+    def __init__(self, scenario: Scenario, forecast: Scenario | None = None) -> None:
+        self.solution: LegSolution = solve_leg(forecast or scenario)
         self._hash = scenario.scenario_hash
         self._leg = next(iter(scenario.capacity))
 

@@ -17,13 +17,16 @@ class EMSRbPolicy:
     """Nested control with protection levels recomputed at data-collection points.
 
     ``updates`` is the number of equally spaced points, the first one at the start of sales.
-    The demand forecast is the scenario's true mean, so results isolate the control rule from
-    forecast error.
+    Without ``forecast`` the policy knows the true mean demand, which isolates the control rule
+    from forecast error.
     """
 
     protection: Protection = staticmethod(emsr_b_protection)
 
-    def __init__(self, scenario: Scenario, updates: int = 1) -> None:
+    def __init__(
+        self, scenario: Scenario, updates: int = 1, forecast: Scenario | None = None
+    ) -> None:
+        believed = (forecast or scenario).remaining_demand
         if len(scenario.capacity) != 1:
             raise ScenarioError("EMSR controls exactly one leg")
         if not 1 <= updates <= scenario.periods:
@@ -33,7 +36,7 @@ class EMSRbPolicy:
         self._leg = next(iter(scenario.capacity))
         self._starts = np.linspace(0, scenario.periods, updates, endpoint=False).astype(np.int64)
         self._levels: list[Sequence[int]] = [
-            (0, *self.protection(fares, [float(scenario.remaining_demand[t, j]) for j in order]))
+            (0, *self.protection(fares, [float(believed[t, j]) for j in order]))
             for t in self._starts
         ]
         offers = filed_offers(scenario)

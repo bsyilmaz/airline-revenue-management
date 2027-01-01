@@ -45,3 +45,12 @@ def test_rates_are_copied_and_read_only() -> None:
     assert scenario.rates[0, 0] == 0.1
     with pytest.raises(ValueError, match="read-only"):
         scenario.rates[0, 0] = 0.5
+
+
+def test_scaled_demand_keeps_everything_else() -> None:
+    base = make(((0.2, 0.3),))
+    scaled = base.with_demand(0.5)
+    np.testing.assert_allclose(scaled.remaining_demand, base.remaining_demand / 2)
+    assert scaled.products == base.products
+    with pytest.raises(ScenarioError, match="periods"):
+        base.with_demand(3)

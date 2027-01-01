@@ -20,3 +20,12 @@ def test_simulated_mean_matches_the_exact_value(factor: float) -> None:
 def test_table_cannot_be_used_on_another_scenario() -> None:
     with pytest.raises(ScenarioMismatchError):
         simulate(s1_single_leg(1.0), {"dp": DPPolicy(s1_single_leg(1.2))}, n_departures=1, seed=1)
+
+
+def test_a_wrong_forecast_costs_revenue() -> None:
+    scenario = s1_single_leg(1.2)
+    right, wrong = (
+        simulate(scenario, {"dp": p}, n_departures=200, seed=6).revenue.mean()
+        for p in (DPPolicy(scenario), DPPolicy(scenario, scenario.with_demand(0.5)))
+    )
+    assert wrong < right

@@ -4,7 +4,7 @@ import hashlib
 import json
 import math
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cached_property
 
 import numpy as np
@@ -63,6 +63,10 @@ class Scenario:
                 raise ScenarioError(f"{p.product_id} must use a positive number of units")
         rates.setflags(write=False)
         object.__setattr__(self, "rates", rates)
+
+    def with_demand(self, multiplier: float) -> "Scenario":
+        """Same flight and products with every request rate multiplied."""
+        return replace(self, name=f"{self.name}x{multiplier:g}", rates=self.rates * multiplier)
 
     @property
     def periods(self) -> int:
