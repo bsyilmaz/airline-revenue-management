@@ -1,0 +1,93 @@
+"""Scenario: resources, products and the request process."""
+
+import hashlib
+import json
+import math
+from collections.abc import Mapping
+from dataclasses import dataclass
+from functools import cached_property
+
+import numpy as np
+from numpy.typing import NDArray
+
+from airline_rm.api.errors import ScenarioError
+
+FloatArray = NDArray[np.float64]
+
+
+@dataclass(frozen=True, slots=True)
+class Product:
+    product_id: str
+    fare: float
+    resource_use: Mapping[str, int]
+
+
+@dataclass(frozen=True)
+class Scenario:
+    """A selling season.
+
+    ``rates[t, j]`` is the probability that period ``t`` brings a request for product ``j``.
+    """
+
+    name: str
+    capacity: Mapping[str, int]
+    products: tuple[Product, ...]
+    rates: FloatArray
+    market: str = "AAA-BBB"
+    horizon_days: float = 360.0
+
+    def __post_init__(self) -> None:
+        rates = np.array(self.rates, dtype=np.float64, copy=True)
+        if rates.ndim != 2 or rates.shape[1] != len(self.products) or rates.shape[0] == 0:
+            raise ScenarioError("rates must have shape (periods >= 1, number of products)")
+        if not np.isfinite(rates).all() or (rates < 0).any():
+            raise ScenarioError("rates must be finite and non-negative")
+        peak = float(rates.sum(axis=1).max(initial=0.0))
+        if peak > 1 + 1e-12:
+            suggestion = math.ceil(rates.shape[0] * peak * 1.1)
+            raise ScenarioError(
+                f"more than one expected event in a period (peak {peak:.3f}); "
+                f"use at least {suggestion} periods"
+            )
+        ids = [p.product_id for p in self.products]
+        if len(set(ids)) != len(ids):
+            raise ScenarioError("product ids must be unique")
+        if any(c < 0 for c in self.capacity.values()):
+            raise ScenarioError("capacity must be non-negative")
+        for p in self.products:
+            if not math.isfinite(p.fare) or p.fare < 0:
+                raise ScenarioError(f"invalid fare for {p.product_id}")
+            if not p.resource_use or not set(p.resource_use) <= set(self.capacity):
+                raise ScenarioError(f"{p.product_id} must use at least one known resource")
+            if any(units < 1 for units in p.resource_use.values()):
+                raise ScenarioError(f"{p.product_id} must use a positive number of units")
+        rates.setflags(write=False)
+        object.__setattr__(self, "rates", rates)
+
+    @property
+    def periods(self) -> int:
+        return int(self.rates.shape[0])
+
+    @cached_property
+    def remaining_demand(self) -> FloatArray:
+        """Expected requests from period ``t`` onward, shape ``(T + 1, products)``."""
+        out = np.zeros((self.periods + 1, len(self.products)))
+        out[:-1] = self.rates[::-1].cumsum(axis=0)[::-1]
+        out.setflags(write=False)
+        return out
+
+    @cached_property
+    def scenario_hash(self) -> str:
+        """Content hash. The name is a label and does not take part."""
+        header = {
+            "capacity": dict(sorted(self.capacity.items())),
+            "products": [
+                [p.product_id, p.fare, dict(sorted(p.resource_use.items()))] for p in self.products
+            ],
+            "shape": list(self.rates.shape),
+            "market": self.market,
+            "horizon_days": self.horizon_days,
+        }
+        digest = hashlib.sha256(json.dumps(header, sort_keys=True).encode())
+        digest.update(self.rates.astype("<f8").tobytes())
+        return digest.hexdigest()
