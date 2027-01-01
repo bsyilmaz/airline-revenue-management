@@ -1,0 +1,159 @@
+{
+  "experiment": "forecast",
+  "case_label": "Forecast / truth",
+  "version": "0.1.0.dev0",
+  "seed": 20270101,
+  "departures": 4000,
+  "rows": [
+    {
+      "case": 0.7,
+      "policy": "FCFS",
+      "mean_revenue": 16123.02,
+      "gain": 0.0,
+      "gain_low": 0.0,
+      "gain_high": 0.0,
+      "share_of_optimum": 0.5251115484399944,
+      "load_factor": 1.0
+    },
+    {
+      "case": 0.7,
+      "policy": "EMSR-b, 20 updates",
+      "mean_revenue": 27519.23,
+      "gain": 0.7068284973906873,
+      "gain_low": 0.7042233928809792,
+      "gain_high": 0.7094336019003954,
+      "share_of_optimum": 0.8962753551863327,
+      "load_factor": 0.9994175
+    },
+    {
+      "case": 0.7,
+      "policy": "Dynamic program",
+      "mean_revenue": 28765.545,
+      "gain": 0.7841288418670942,
+      "gain_low": 0.7812441852105418,
+      "gain_high": 0.7870134985236465,
+      "share_of_optimum": 0.9368666587692838,
+      "load_factor": 0.9992325
+    },
+    {
+      "case": 0.85,
+      "policy": "FCFS",
+      "mean_revenue": 16123.02,
+      "gain": 0.0,
+      "gain_low": 0.0,
+      "gain_high": 0.0,
+      "share_of_optimum": 0.5251115484399944,
+      "load_factor": 1.0
+    },
+    {
+      "case": 0.85,
+      "policy": "EMSR-b, 20 updates",
+      "mean_revenue": 30119.35,
+      "gain": 0.8680960514841511,
+      "gain_low": 0.8647688927202285,
+      "gain_high": 0.8714232102480738,
+      "share_of_optimum": 0.9809588102294821,
+      "load_factor": 0.9928475
+    },
+    {
+      "case": 0.85,
+      "policy": "Dynamic program",
+      "mean_revenue": 30365.17,
+      "gain": 0.8833425747781742,
+      "gain_low": 0.8799611637586475,
+      "gain_high": 0.886723985797701,
+      "share_of_optimum": 0.988964935684733,
+      "load_factor": 0.9942
+    },
+    {
+      "case": 1.0,
+      "policy": "FCFS",
+      "mean_revenue": 16123.02,
+      "gain": 0.0,
+      "gain_low": 0.0,
+      "gain_high": 0.0,
+      "share_of_optimum": 0.5251115484399944,
+      "load_factor": 1.0
+    },
+    {
+      "case": 1.0,
+      "policy": "EMSR-b, 20 updates",
+      "mean_revenue": 30586.73,
+      "gain": 0.8970844171873507,
+      "gain_low": 0.8931235737665933,
+      "gain_high": 0.901045260608108,
+      "share_of_optimum": 0.996180935830634,
+      "load_factor": 0.977925
+    },
+    {
+      "case": 1.0,
+      "policy": "Dynamic program",
+      "mean_revenue": 30698.525,
+      "gain": 0.9040182918584732,
+      "gain_low": 0.8999851978814832,
+      "gain_high": 0.9080513858354631,
+      "share_of_optimum": 0.9998219934958761,
+      "load_factor": 0.9793075
+    },
+    {
+      "case": 1.15,
+      "policy": "FCFS",
+      "mean_revenue": 16123.02,
+      "gain": 0.0,
+      "gain_low": 0.0,
+      "gain_high": 0.0,
+      "share_of_optimum": 0.5251115484399944,
+      "load_factor": 1.0
+    },
+    {
+      "case": 1.15,
+      "policy": "EMSR-b, 20 updates",
+      "mean_revenue": 30323.675,
+      "gain": 0.8807689254246411,
+      "gain_low": 0.8760844521053421,
+      "gain_high": 0.8854533987439401,
+      "share_of_optimum": 0.9876134826875577,
+      "load_factor": 0.9481324999999999
+    },
+    {
+      "case": 1.15,
+      "policy": "Dynamic program",
+      "mean_revenue": 30296.385,
+      "gain": 0.879076314486988,
+      "gain_low": 0.8742148433861581,
+      "gain_high": 0.8839377855878179,
+      "share_of_optimum": 0.9867246731371802,
+      "load_factor": 0.9449075
+    },
+    {
+      "case": 1.3,
+      "policy": "FCFS",
+      "mean_revenue": 16123.02,
+      "gain": 0.0,
+      "gain_low": 0.0,
+      "gain_high": 0.0,
+      "share_of_optimum": 0.5251115484399944,
+      "load_factor": 1.0
+    },
+    {
+      "case": 1.3,
+      "policy": "EMSR-b, 20 updates",
+      "mean_revenue": 29508.23,
+      "gain": 0.8301924825497953,
+      "gain_low": 0.825026442231999,
+      "gain_high": 0.8353585228675916,
+      "share_of_optimum": 0.9610552084549604,
+      "load_factor": 0.9016424999999999
+    },
+    {
+      "case": 1.3,
+      "policy": "Dynamic program",
+      "mean_revenue": 29257.445,
+      "gain": 0.8146380144662724,
+      "gain_low": 0.8092016252551112,
+      "gain_high": 0.8200744036774336,
+      "share_of_optimum": 0.9528873776344613,
+      "load_factor": 0.889555
+    }
+  ]
+}

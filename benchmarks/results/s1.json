@@ -1,11 +1,82 @@
 {
   "experiment": "s1",
+  "case_label": "Demand",
   "version": "0.1.0.dev0",
   "seed": 20270101,
   "departures": 4000,
   "rows": [
     {
-      "demand_factor": 0.8,
+      "case": 0.5,
+      "policy": "FCFS",
+      "mean_revenue": 17854.695,
+      "gain": 0.0,
+      "gain_low": 0.0,
+      "gain_high": 0.0,
+      "share_of_optimum": 0.9978099429438133,
+      "load_factor": 0.77302
+    },
+    {
+      "case": 0.5,
+      "policy": "Fixed partition",
+      "mean_revenue": 16096.04,
+      "gain": -0.09849818213080641,
+      "gain_low": -0.10053154427419281,
+      "gain_high": -0.09646481998742001,
+      "share_of_optimum": 0.8995274774518041,
+      "load_factor": 0.70402
+    },
+    {
+      "case": 0.5,
+      "policy": "EMSR-a, 20 updates",
+      "mean_revenue": 17857.54,
+      "gain": 0.00015934184257981876,
+      "gain_low": 3.883968448870321e-05,
+      "gain_high": 0.0002798440006709343,
+      "share_of_optimum": 0.9979689358186665,
+      "load_factor": 0.77291
+    },
+    {
+      "case": 0.5,
+      "policy": "EMSR-b, set once",
+      "mean_revenue": 17596.82,
+      "gain": -0.014442979843676929,
+      "gain_low": -0.014944498362925544,
+      "gain_high": -0.013941461324428313,
+      "share_of_optimum": 0.9833985940500554,
+      "load_factor": 0.7526875
+    },
+    {
+      "case": 0.5,
+      "policy": "EMSR-b, 20 updates",
+      "mean_revenue": 17857.465,
+      "gain": 0.00015514126676485773,
+      "gain_low": 3.307315385759119e-05,
+      "gain_high": 0.0002772093796721243,
+      "share_of_optimum": 0.9979647444423522,
+      "load_factor": 0.7729
+    },
+    {
+      "case": 0.5,
+      "policy": "Dynamic program",
+      "mean_revenue": 17857.89,
+      "gain": 0.0001789445297160075,
+      "gain_low": 6.156042880752784e-05,
+      "gain_high": 0.00029632863062448715,
+      "share_of_optimum": 0.9979884955747995,
+      "load_factor": 0.7729550000000001
+    },
+    {
+      "case": 0.5,
+      "policy": "Perfect hindsight (bound)",
+      "mean_revenue": 17862.14,
+      "gain": 0.0004169771592290594,
+      "gain_low": null,
+      "gain_high": null,
+      "share_of_optimum": 0.9982260068992724,
+      "load_factor": null
+    },
+    {
+      "case": 0.8,
       "policy": "FCFS",
       "mean_revenue": 19564.385,
       "gain": 0.0,
@@ -15,7 +86,27 @@
       "load_factor": 0.9996125
     },
     {
-      "demand_factor": 0.8,
+      "case": 0.8,
+      "policy": "Fixed partition",
+      "mean_revenue": 23892.725,
+      "gain": 0.22123567901572172,
+      "gain_low": 0.21714730535415017,
+      "gain_high": 0.22532405267729327,
+      "share_of_optimum": 0.9580030208187538,
+      "load_factor": 0.941545
+    },
+    {
+      "case": 0.8,
+      "policy": "EMSR-a, 20 updates",
+      "mean_revenue": 24853.03,
+      "gain": 0.2703200228374161,
+      "gain_low": 0.26604644041900016,
+      "gain_high": 0.274593605255832,
+      "share_of_optimum": 0.9965074229289088,
+      "load_factor": 0.9616575
+    },
+    {
+      "case": 0.8,
       "policy": "EMSR-b, set once",
       "mean_revenue": 23310.995,
       "gain": 0.19150154732694125,
@@ -25,7 +116,7 @@
       "load_factor": 0.8565175
     },
     {
-      "demand_factor": 0.8,
+      "case": 0.8,
       "policy": "EMSR-b, 20 updates",
       "mean_revenue": 24843.985,
       "gain": 0.2698577031682827,
@@ -35,7 +126,7 @@
       "load_factor": 0.9618525
     },
     {
-      "demand_factor": 0.8,
+      "case": 0.8,
       "policy": "Dynamic program",
       "mean_revenue": 24941.26,
       "gain": 0.27482974803450255,
@@ -45,7 +136,7 @@
       "load_factor": 0.96098
     },
     {
-      "demand_factor": 0.8,
+      "case": 0.8,
       "policy": "Perfect hindsight (bound)",
       "mean_revenue": 25745.995,
       "gain": 0.31596239800024395,
@@ -55,7 +146,7 @@
       "load_factor": null
     },
     {
-      "demand_factor": 1.0,
+      "case": 1.0,
       "policy": "FCFS",
       "mean_revenue": 17237.77,
       "gain": 0.0,
@@ -65,7 +156,27 @@
       "load_factor": 1.0
     },
     {
-      "demand_factor": 1.0,
+      "case": 1.0,
+      "policy": "Fixed partition",
+      "mean_revenue": 27096.555,
+      "gain": 0.5719292576708008,
+      "gain_low": 0.5677424343160277,
+      "gain_high": 0.576116081025574,
+      "share_of_optimum": 0.958453574199504,
+      "load_factor": 0.934235
+    },
+    {
+      "case": 1.0,
+      "policy": "EMSR-a, 20 updates",
+      "mean_revenue": 28135.82,
+      "gain": 0.6322192487775391,
+      "gain_low": 0.6277896526593323,
+      "gain_high": 0.6366488448957459,
+      "share_of_optimum": 0.995214234504493,
+      "load_factor": 0.9581274999999999
+    },
+    {
+      "case": 1.0,
       "policy": "EMSR-b, set once",
       "mean_revenue": 26113.43,
       "gain": 0.5148960683429469,
@@ -75,7 +186,7 @@
       "load_factor": 0.84673
     },
     {
-      "demand_factor": 1.0,
+      "case": 1.0,
       "policy": "EMSR-b, 20 updates",
       "mean_revenue": 28120.8,
       "gain": 0.6313479063707195,
@@ -85,7 +196,7 @@
       "load_factor": 0.9594625000000001
     },
     {
-      "demand_factor": 1.0,
+      "case": 1.0,
       "policy": "Dynamic program",
       "mean_revenue": 28260.58,
       "gain": 0.6394568438957011,
@@ -95,7 +206,7 @@
       "load_factor": 0.96193
     },
     {
-      "demand_factor": 1.0,
+      "case": 1.0,
       "policy": "Perfect hindsight (bound)",
       "mean_revenue": 29040.24,
       "gain": 0.6846865922912302,
@@ -105,7 +216,7 @@
       "load_factor": null
     },
     {
-      "demand_factor": 1.2,
+      "case": 1.2,
       "policy": "FCFS",
       "mean_revenue": 16123.02,
       "gain": 0.0,
@@ -115,7 +226,27 @@
       "load_factor": 1.0
     },
     {
-      "demand_factor": 1.2,
+      "case": 1.2,
+      "policy": "Fixed partition",
+      "mean_revenue": 29795.71,
+      "gain": 0.848022889012108,
+      "gain_low": 0.8439819367794513,
+      "gain_high": 0.8520638412447646,
+      "share_of_optimum": 0.9704181608017,
+      "load_factor": 0.9568025
+    },
+    {
+      "case": 1.2,
+      "policy": "EMSR-a, 20 updates",
+      "mean_revenue": 30575.01,
+      "gain": 0.8963575062240199,
+      "gain_low": 0.8925002715964531,
+      "gain_high": 0.9002147408515867,
+      "share_of_optimum": 0.9957992264891015,
+      "load_factor": 0.98089
+    },
+    {
+      "case": 1.2,
       "policy": "EMSR-b, set once",
       "mean_revenue": 28304.95,
       "gain": 0.755561303031318,
@@ -125,7 +256,7 @@
       "load_factor": 0.8667125
     },
     {
-      "demand_factor": 1.2,
+      "case": 1.2,
       "policy": "EMSR-b, 20 updates",
       "mean_revenue": 30586.73,
       "gain": 0.8970844171873507,
@@ -135,7 +266,7 @@
       "load_factor": 0.977925
     },
     {
-      "demand_factor": 1.2,
+      "case": 1.2,
       "policy": "Dynamic program",
       "mean_revenue": 30698.525,
       "gain": 0.9040182918584732,
@@ -145,7 +276,7 @@
       "load_factor": 0.9793075
     },
     {
-      "demand_factor": 1.2,
+      "case": 1.2,
       "policy": "Perfect hindsight (bound)",
       "mean_revenue": 31471.11,
       "gain": 0.9519364238213437,
@@ -155,7 +286,7 @@
       "load_factor": null
     },
     {
-      "demand_factor": 1.5,
+      "case": 1.5,
       "policy": "FCFS",
       "mean_revenue": 15257.655,
       "gain": 0.0,
@@ -165,7 +296,27 @@
       "load_factor": 1.0
     },
     {
-      "demand_factor": 1.5,
+      "case": 1.5,
+      "policy": "Fixed partition",
+      "mean_revenue": 32512.505,
+      "gain": 1.1308979001032595,
+      "gain_low": 1.126368255920139,
+      "gain_high": 1.1354275442863802,
+      "share_of_optimum": 0.9694526394568795,
+      "load_factor": 0.9528775
+    },
+    {
+      "case": 1.5,
+      "policy": "EMSR-a, 20 updates",
+      "mean_revenue": 33242.45,
+      "gain": 1.1787391312754152,
+      "gain_low": 1.1747743842352063,
+      "gain_high": 1.182703878315624,
+      "share_of_optimum": 0.9912180219430444,
+      "load_factor": 0.982225
+    },
+    {
+      "case": 1.5,
       "policy": "EMSR-b, set once",
       "mean_revenue": 30768.695,
       "gain": 1.0166070736295976,
@@ -175,7 +326,7 @@
       "load_factor": 0.8735575
     },
     {
-      "demand_factor": 1.5,
+      "case": 1.5,
       "policy": "EMSR-b, 20 updates",
       "mean_revenue": 33274.4,
       "gain": 1.1808331621078074,
@@ -185,7 +336,7 @@
       "load_factor": 0.980665
     },
     {
-      "demand_factor": 1.5,
+      "case": 1.5,
       "policy": "Dynamic program",
       "mean_revenue": 33539.94,
       "gain": 1.19823688502591,
@@ -195,7 +346,7 @@
       "load_factor": 0.9786925
     },
     {
-      "demand_factor": 1.5,
+      "case": 1.5,
       "policy": "Perfect hindsight (bound)",
       "mean_revenue": 34398.065,
       "gain": 1.254479145058661,

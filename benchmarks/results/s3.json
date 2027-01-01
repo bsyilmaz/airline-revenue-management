@@ -1,0 +1,189 @@
+{
+  "experiment": "s3",
+  "case_label": "Demand",
+  "version": "0.1.0.dev0",
+  "seed": 20270101,
+  "departures": 4000,
+  "rows": [
+    {
+      "case": 0.8,
+      "policy": "FCFS",
+      "mean_revenue": 2390.82,
+      "gain": 0.0,
+      "gain_low": 0.0,
+      "gain_high": 0.0,
+      "share_of_optimum": 0.7594482697285426,
+      "load_factor": 0.9611375000000001
+    },
+    {
+      "case": 0.8,
+      "policy": "Fixed bid prices (DLP)",
+      "mean_revenue": 2921.39,
+      "gain": 0.22191967609439422,
+      "gain_low": 0.21550489035448955,
+      "gain_high": 0.2283344618342989,
+      "share_of_optimum": 0.9279847837571489,
+      "load_factor": 0.858775
+    },
+    {
+      "case": 0.8,
+      "policy": "Decomposition by leg",
+      "mean_revenue": 3125.855,
+      "gain": 0.30744054341188365,
+      "gain_low": 0.29970905071548964,
+      "gain_high": 0.31517203610827765,
+      "share_of_optimum": 0.9929334584671006,
+      "load_factor": 0.8446624999999999
+    },
+    {
+      "case": 0.8,
+      "policy": "Exact network program",
+      "mean_revenue": 3144.275,
+      "gain": 0.3151450130080893,
+      "gain_low": 0.30743907378780405,
+      "gain_high": 0.3228509522283745,
+      "share_of_optimum": 0.998784604571115,
+      "load_factor": 0.8608625
+    },
+    {
+      "case": 0.8,
+      "policy": "Decomposition (bound)",
+      "mean_revenue": 3377.3713919931015,
+      "gain": 0.41264143348018734,
+      "gain_low": null,
+      "gain_high": null,
+      "share_of_optimum": 1.0728280924033764,
+      "load_factor": null
+    },
+    {
+      "case": 0.8,
+      "policy": "Linear program (bound)",
+      "mean_revenue": 3656.000000000001,
+      "gain": 0.5291824562284073,
+      "gain_low": null,
+      "gain_high": null,
+      "share_of_optimum": 1.1613349704819067,
+      "load_factor": null
+    },
+    {
+      "case": 1.2,
+      "policy": "FCFS",
+      "mean_revenue": 2206.58,
+      "gain": 0.0,
+      "gain_low": 0.0,
+      "gain_high": 0.0,
+      "share_of_optimum": 0.5779478960238884,
+      "load_factor": 0.9945499999999999
+    },
+    {
+      "case": 1.2,
+      "policy": "Fixed bid prices (DLP)",
+      "mean_revenue": 2908.275,
+      "gain": 0.31800116016641145,
+      "gain_low": 0.3113419640367224,
+      "gain_high": 0.3246603562961005,
+      "share_of_optimum": 0.7617359974752214,
+      "load_factor": 0.9558625
+    },
+    {
+      "case": 1.2,
+      "policy": "Decomposition by leg",
+      "mean_revenue": 3789.065,
+      "gain": 0.7171663841782308,
+      "gain_low": 0.7069849078889767,
+      "gain_high": 0.7273478604674848,
+      "share_of_optimum": 0.9924326988587564,
+      "load_factor": 0.8347374999999999
+    },
+    {
+      "case": 1.2,
+      "policy": "Exact network program",
+      "mean_revenue": 3816.1,
+      "gain": 0.7294183759483002,
+      "gain_low": 0.7195971103584295,
+      "gain_high": 0.7392396415381708,
+      "share_of_optimum": 0.99951371172437,
+      "load_factor": 0.8632125
+    },
+    {
+      "case": 1.2,
+      "policy": "Decomposition (bound)",
+      "mean_revenue": 4068.846561733552,
+      "gain": 0.8439605913828423,
+      "gain_low": null,
+      "gain_high": null,
+      "share_of_optimum": 1.0657131441406786,
+      "load_factor": null
+    },
+    {
+      "case": 1.2,
+      "policy": "Linear program (bound)",
+      "mean_revenue": 4384.0,
+      "gain": 0.9867849794704928,
+      "gain_low": null,
+      "gain_high": null,
+      "share_of_optimum": 1.1482581987368357,
+      "load_factor": null
+    },
+    {
+      "case": 1.6,
+      "policy": "FCFS",
+      "mean_revenue": 2103.31,
+      "gain": 0.0,
+      "gain_low": 0.0,
+      "gain_high": 0.0,
+      "share_of_optimum": 0.48071842419501626,
+      "load_factor": 0.9992000000000001
+    },
+    {
+      "case": 1.6,
+      "policy": "Fixed bid prices (DLP)",
+      "mean_revenue": 4338.49,
+      "gain": 1.062696416600501,
+      "gain_low": 1.053811382375679,
+      "gain_high": 1.0715814508253232,
+      "share_of_optimum": 0.9915761709808997,
+      "load_factor": 0.8972374999999999
+    },
+    {
+      "case": 1.6,
+      "policy": "Decomposition by leg",
+      "mean_revenue": 4315.38,
+      "gain": 1.0517089729997005,
+      "gain_low": 1.0431659246886524,
+      "gain_high": 1.0602520213107485,
+      "share_of_optimum": 0.9862943044071912,
+      "load_factor": 0.9044874999999999
+    },
+    {
+      "case": 1.6,
+      "policy": "Exact network program",
+      "mean_revenue": 4372.365,
+      "gain": 1.0788019835402296,
+      "gain_low": 1.0701687191953306,
+      "gain_high": 1.0874352478851286,
+      "share_of_optimum": 0.9993184137409332,
+      "load_factor": 0.91485
+    },
+    {
+      "case": 1.6,
+      "policy": "Decomposition (bound)",
+      "mean_revenue": 4655.410720642009,
+      "gain": 1.2133735496156106,
+      "gain_low": null,
+      "gain_high": null,
+      "share_of_optimum": 1.064009444926146,
+      "load_factor": null
+    },
+    {
+      "case": 1.6,
+      "policy": "Linear program (bound)",
+      "mean_revenue": 4872.000000000001,
+      "gain": 1.3163489927780505,
+      "gain_low": null,
+      "gain_high": null,
+      "share_of_optimum": 1.1135116376939775,
+      "load_factor": null
+    }
+  ]
+}
