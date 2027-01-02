@@ -202,7 +202,7 @@ Seed 20270101, 60 independent histories, 10 departures per cycle, forecast from 
 
 - I expected plain averaging to spiral downwards. **It did not.** Its total forecast drops from 189 to about 99 within one cycle and then stays there.
 - The price of that large error is small, about half a percent of revenue. Nearly all of it concerns the cheapest class, and no seat is ever protected for the cheapest class. The highest class is rarely closed, so its sales show almost the full demand.
-- EM and exposure keep revenue at the level of a seller who knows the true demand, but exposure sees only about 143 of 186 in total, because it starts from classes that were closed most of the time. Good revenue does not prove a good forecast. EM is close on average, with forecasts capped at a full flight; without the cap it sometimes explodes.
+- EM and exposure keep revenue at the level of a seller who knows the true demand, and both learn the three higher classes correctly. The cheapest class is closed almost all the time, so there is nothing to learn from: EM finds no estimate and keeps its starting guess, which makes its total look right by luck, while exposure sees no sales in the short open time and mostly concludes zero. Good revenue does not prove a good forecast.
 - A spiral would need high-fare customers who buy down when cheap classes are open. Customers here never switch, so this experiment cannot show it.
 
 ## Selling more seats than exist

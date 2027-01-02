@@ -201,7 +201,7 @@ Seed 20270101, 60 independent histories, 10 departures per cycle, forecast from 
 
 - Düz ortalamanın giderek aşağı sürüklenmesini bekliyordum. **Öyle olmadı.** Toplam tahmin bir döngüde 189'dan yaklaşık 99'a düşüyor ve orada kalıyor.
 - Bu büyük hatanın bedeli küçük: gelirin yaklaşık yüzde yarımı. Hatanın neredeyse tamamı en ucuz sınıfta, o sınıf için ise zaten koltuk korunmuyor.
-- EM ve maruziyet yöntemleri geliri gerçek talebi bilen satıcının düzeyinde tutuyor, ama maruziyet yöntemi toplam 186 talebin yalnızca yaklaşık 143'ünü görüyor. İyi gelir, iyi tahminin kanıtı değildir. EM ortalamada yakın; ancak tahminler dolu bir uçakla sınırlandığı için. Sınır olmadan bazen aşırı büyüyor.
+- EM ve maruziyet yöntemleri geliri gerçek talebi bilen satıcının düzeyinde tutar ve üstteki üç sınıfı doğru öğrenir. En ucuz sınıf neredeyse hep kapalı olduğu için oradan öğrenecek bir şey yoktur: EM tahmin üretemeyip başlangıç tahminini korur, yani toplamının doğru görünmesi şanstır; maruziyet yöntemi ise kısa açık sürede satış göremez ve çoğunlukla sıfır der. İyi gelir, iyi tahminin kanıtı değildir.
 - Aşağı sarmal için, ucuz sınıf açıkken ona kayan pahalı yolcular gerekir. Buradaki müşteriler sınıf değiştirmediği için bu deney onu gösteremez.
 
 ## Var olandan fazla koltuk satmak
