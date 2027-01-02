@@ -81,6 +81,13 @@ class Scenario:
         return out
 
     @cached_property
+    def cumulative_rates(self) -> FloatArray:
+        """Running sum of the rates over products within each period."""
+        out = self.rates.cumsum(axis=1)
+        out.setflags(write=False)
+        return out
+
+    @cached_property
     def scenario_hash(self) -> str:
         """Content hash. The name is a label and does not take part."""
         header = {

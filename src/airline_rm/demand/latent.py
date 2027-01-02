@@ -3,8 +3,11 @@
 from dataclasses import dataclass
 
 import numpy as np
+from numpy.typing import NDArray
 
 from airline_rm.api.scenario import Scenario
+
+IntArray = NDArray[np.int64]
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,13 +26,20 @@ def departure_rng(seed: int, departure: int, stream: int) -> np.random.Generator
     )
 
 
-def draw_requests(scenario: Scenario, rng: np.random.Generator) -> tuple[LatentRequest, ...]:
-    """Draw at most one request per period with probabilities ``scenario.rates`` (ADR-002)."""
+def draw_arrivals(scenario: Scenario, rng: np.random.Generator) -> tuple[IntArray, IntArray]:
+    """Periods with a request and the index of the product wanted in each of them (ADR-002)."""
     u = rng.random(scenario.periods)
-    cumulative = scenario.rates.cumsum(axis=1)
+    cumulative = scenario.cumulative_rates
     periods = np.flatnonzero(u < cumulative[:, -1])
-    chosen = (u[periods, None] >= cumulative[periods]).sum(axis=1)
+    products = (u[periods, None] >= cumulative[periods]).sum(axis=1)
+    return periods, products
+
+
+def draw_requests(scenario: Scenario, rng: np.random.Generator) -> tuple[LatentRequest, ...]:
+    """Draw at most one request per period with probabilities ``scenario.rates``."""
+    periods, products = draw_arrivals(scenario, rng)
+    ids = [p.product_id for p in scenario.products]
     return tuple(
-        LatentRequest(uid, int(t), scenario.products[int(j)].product_id)
-        for uid, (t, j) in enumerate(zip(periods, chosen, strict=True))
+        LatentRequest(uid, t, ids[j])
+        for uid, (t, j) in enumerate(zip(periods.tolist(), products.tolist(), strict=True))
     )

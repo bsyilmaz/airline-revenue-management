@@ -2,7 +2,7 @@ from collections import Counter
 
 import numpy as np
 
-from airline_rm.demand.latent import departure_rng, draw_requests
+from airline_rm.demand.latent import departure_rng, draw_arrivals, draw_requests
 from airline_rm.demand.reference import s1_single_leg
 
 
@@ -30,3 +30,11 @@ def test_streams_do_not_depend_on_call_order() -> None:
         draw_requests(scenario, departure_rng(3, d, 0))
     assert draw_requests(scenario, departure_rng(3, 5, 0)) == alone
     assert draw_requests(scenario, departure_rng(3, 6, 0)) != alone
+
+
+def test_arrays_and_objects_describe_the_same_requests() -> None:
+    scenario = s1_single_leg(1.2)
+    periods, products = draw_arrivals(scenario, departure_rng(2, 0, 0))
+    requests = draw_requests(scenario, departure_rng(2, 0, 0))
+    assert [r.t for r in requests] == periods.tolist()
+    assert [r.product_id for r in requests] == [scenario.products[j].product_id for j in products]
