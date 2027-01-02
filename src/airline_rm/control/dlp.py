@@ -1,5 +1,6 @@
 """Deterministic linear program: treat demand as known and divisible."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 import numpy as np
@@ -24,16 +25,20 @@ def incidence(scenario: Scenario) -> FloatArray:
 
 
 def solve_dlp(
-    scenario: Scenario, demand: FloatArray | None = None, *, integer: bool = False
+    scenario: Scenario,
+    demand: FloatArray | None = None,
+    *,
+    capacity: Mapping[str, int] | None = None,
+    integer: bool = False,
 ) -> DLPSolution:
-    """Maximise fares subject to capacity and demand.
+    """Maximise fares subject to capacity and demand, by default those of the full season.
 
     ``duals`` are the non-negative marginal seat values, one optimal choice among possibly
     many when the program is degenerate. With ``integer`` they are not meaningful and are zero.
     """
     wanted = scenario.remaining_demand[0] if demand is None else demand
     fares = np.array([p.fare for p in scenario.products])
-    seats = np.array([float(c) for c in scenario.capacity.values()])
+    seats = np.array([float((capacity or scenario.capacity)[r]) for r in scenario.capacity])
     result = linprog(
         -fares,
         A_ub=incidence(scenario),

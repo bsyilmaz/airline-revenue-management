@@ -36,3 +36,11 @@ def test_integer_version_never_beats_the_relaxation() -> None:
     whole = solve_dlp(scenario, demand, integer=True)
     np.testing.assert_allclose(whole.sales, np.round(whole.sales), atol=1e-6)
     assert whole.value <= solve_dlp(scenario, demand).value + 1e-9
+
+
+def test_remaining_capacity_replaces_the_full_one() -> None:
+    scenario = s3_two_legs()
+    empty = solve_dlp(scenario, capacity={"A": 0, "B": 0})
+    assert empty.value == 0
+    half = solve_dlp(scenario, capacity={"A": 5, "B": 5})
+    assert half.value < solve_dlp(scenario).value
