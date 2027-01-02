@@ -1,0 +1,101 @@
+{
+  "experiment": "overbook",
+  "seed": 20270101,
+  "departures": 2000,
+  "show_rate": 0.92,
+  "cancelled_share": 0.18127743473445046,
+  "refund_share": 0.5,
+  "denied_cost": 800.0,
+  "rows": [
+    {
+      "authorised": 100,
+      "chosen_by_rule": false,
+      "gain": 0.0,
+      "gain_low": 0.0,
+      "gain_high": 0.0,
+      "denied_per_10k": 0.0,
+      "empty_seats": 12.778000000000006
+    },
+    {
+      "authorised": 102,
+      "chosen_by_rule": false,
+      "gain": 0.01221001447607728,
+      "gain_low": 0.012077096918617075,
+      "gain_high": 0.012342932033537484,
+      "denied_per_10k": 0.11243661385893702,
+      "empty_seats": 11.061999999999998
+    },
+    {
+      "authorised": 104,
+      "chosen_by_rule": false,
+      "gain": 0.024358320032663805,
+      "gain_low": 0.024144161283226974,
+      "gain_high": 0.024572478782100636,
+      "denied_per_10k": 0.5514898498293139,
+      "empty_seats": 9.341499999999996
+    },
+    {
+      "authorised": 106,
+      "chosen_by_rule": false,
+      "gain": 0.0356847679497172,
+      "gain_low": 0.03532704748300511,
+      "gain_high": 0.03604248841642929,
+      "denied_per_10k": 4.004870788797186,
+      "empty_seats": 7.649500000000003
+    },
+    {
+      "authorised": 107,
+      "chosen_by_rule": true,
+      "gain": 0.04078619328656452,
+      "gain_low": 0.0402855851678663,
+      "gain_high": 0.04128680140526274,
+      "denied_per_10k": 8.151445272698021,
+      "empty_seats": 6.840999999999994
+    },
+    {
+      "authorised": 108,
+      "chosen_by_rule": false,
+      "gain": 0.04512669660863855,
+      "gain_low": 0.04444919820584839,
+      "gain_high": 0.04580419501142871,
+      "denied_per_10k": 15.411841608783687,
+      "empty_seats": 6.061499999999995
+    },
+    {
+      "authorised": 110,
+      "chosen_by_rule": false,
+      "gain": 0.05086887395914519,
+      "gain_low": 0.049684019822889676,
+      "gain_high": 0.0520537280954007,
+      "denied_per_10k": 42.11679974949116,
+      "empty_seats": 4.598500000000001
+    },
+    {
+      "authorised": 112,
+      "chosen_by_rule": false,
+      "gain": 0.051465857491060696,
+      "gain_low": 0.049658758206202115,
+      "gain_high": 0.053272956775919277,
+      "denied_per_10k": 88.80502886676169,
+      "empty_seats": 3.3490000000000038
+    },
+    {
+      "authorised": 115,
+      "chosen_by_rule": false,
+      "gain": 0.04102653328879158,
+      "gain_low": 0.038225568586784,
+      "gain_high": 0.04382749799079916,
+      "denied_per_10k": 200.81825947517495,
+      "empty_seats": 1.9194999999999993
+    },
+    {
+      "authorised": 120,
+      "chosen_by_rule": false,
+      "gain": -0.0015069967707211918,
+      "gain_low": -0.005616089651016725,
+      "gain_high": 0.0026020961095743417,
+      "denied_per_10k": 470.25642501510924,
+      "empty_seats": 0.6610000000000014
+    }
+  ]
+}
