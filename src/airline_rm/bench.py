@@ -21,7 +21,8 @@ from airline_rm.control.network_dp import ExactNetworkCost
 from airline_rm.control.partition import PartitionPolicy
 from airline_rm.control.resolve import AllocationPolicy, ResolvedBidPricePolicy
 from airline_rm.demand.reference import s1_single_leg, s3_two_legs
-from airline_rm.sim.engine import simulate
+from airline_rm.sim.engine import SimResult, simulate
+from airline_rm.sim.engine_fast import simulate_thresholds
 from airline_rm.stats.compare import paired_gain
 
 S1_FACTORS = (0.5, 0.8, 1.0, 1.2, 1.5)
@@ -55,6 +56,15 @@ class Report:
         return asdict(self)
 
 
+def _simulate(
+    scenario: Scenario, name: str, policy: SellerPolicy, departures: int, seed: int
+) -> SimResult:
+    """Use the fast engine where it applies; tests prove that both engines agree."""
+    if len(scenario.capacity) == 1 and isinstance(policy, FCFS | EMSRbPolicy | DPPolicy):
+        return simulate_thresholds(scenario, name, policy, n_departures=departures, seed=seed)
+    return simulate(scenario, {name: policy}, n_departures=departures, seed=seed)
+
+
 def _measure(
     case: float,
     scenario: Scenario,
@@ -65,9 +75,9 @@ def _measure(
     bounds: dict[str, float],
 ) -> list[Row]:
     """Simulate FCFS and every given policy on the same customers."""
-    base = simulate(scenario, {"FCFS": FCFS()}, n_departures=departures, seed=seed)
+    base = _simulate(scenario, "FCFS", FCFS(), departures, seed)
     results = {"FCFS": base} | {
-        name: simulate(scenario, {name: policy}, n_departures=departures, seed=seed)
+        name: _simulate(scenario, name, policy, departures, seed)
         for name, policy in policies.items()
     }
     rows = []
