@@ -11,7 +11,10 @@
 - Poisson EM, normal EM and exposure estimates of censored demand
 - Static overbooking level, checked against direct enumeration
 - Bid-price tables saved with schema version and scenario hash
-- Experiments `s1`, `s3`, `forecast` and `unconstrain`
+- Fast single-leg engine, identical to the reference on every tested departure
+- Cancellations, no-shows, refunds and denied boarding
+- Booking limits for reservation systems, contract checks for other packages
+- Experiments `s1`, `s3`, `forecast`, `unconstrain`, `overbook` and `loop`
 
 ## Measured
 See `benchmarks/results/`. Working hypotheses so far:
@@ -19,12 +22,15 @@ See `benchmarks/results/`. Working hypotheses so far:
 - "Decomposition beats fixed bid prices and has a tighter bound": bound true in every row; revenue true at 0.8 and 1.2, **false at 1.6**, where fixed bid prices earn slightly more.
 - "The tie explains the weak fixed bid prices at 1.2": supported. Allocation and re-solving both repair it.
 - "With known open intervals, the exposure estimator has no larger error than EM": held in all three settings.
+- "Without unconstraining, a repeated forecast loop drifts downward": **not supported**. The forecast drops once and then stays; revenue loses about half a percent.
+- "The static overbooking rule finds the best level": false, it is too cautious because it ignores cancellations.
 
 ## Next
-1. Cancellations and no-shows in the simulator, then test the static overbooking level in it
-2. Forecast loop over many departures: estimate, control, observe censored sales, repeat (spiral-down)
-3. Fast engine with a path-by-path equivalence test
+1. Customers who buy down when cheaper classes are open, then repeat the forecast loop
+2. Dynamic overbooking program that knows cancellations
+3. API service and analyst screen
 4. Freeze the public interface (v0.9)
 
 ## Open problems
-- The reference engine is slow: the full `s1` run took five minutes on a busy machine. Profiling shows no single hot spot, only Python overhead per request, so this waits for the fast engine.
+- Networks still use the slow reference engine: `s3` takes a few minutes.
+- Poisson EM can report absurd demand for a class that was open only for a moment. The loop caps forecasts at a full flight; the estimator itself gives no warning.
