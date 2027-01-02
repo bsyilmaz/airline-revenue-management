@@ -85,6 +85,9 @@ def _history(method: str, history: int, seed: int, cycles: int) -> tuple[FloatAr
     """Revenue per cycle and forecast per cycle and class for one simulated airline."""
     scenario = s1_single_leg(1.2)
     truth = scenario.remaining_demand[0]
+    # A class that was open for a moment can suggest absurd demand. More than a full flight of
+    # one class changes no decision, so forecasts stop there. True demand is below it.
+    seats = next(iter(scenario.capacity.values()))
     # Everyone starts from the same forecast, which is wrong by up to 20% per class.
     start = departure_rng(seed, history, 7).uniform(0.8, 1.2, truth.size)
     forecast = truth * (1.0 if method == "True demand" else start)
@@ -105,14 +108,11 @@ def _history(method: str, history: int, seed: int, cycles: int) -> tuple[FloatAr
         if method != "True demand":
             recent_sales = np.array(sales[-WINDOW:])
             recent_shares = np.array(shares[-WINDOW:])
-            forecast = np.array(
-                [
-                    max(
-                        estimate(method, recent_sales[:, j], recent_shares[:, j], forecast[j]), 0.01
-                    )
-                    for j in range(truth.size)
-                ]
-            )
+            estimates = [
+                estimate(method, recent_sales[:, j], recent_shares[:, j], forecast[j])
+                for j in range(truth.size)
+            ]
+            forecast = np.clip(estimates, 0.01, seats)
     return revenue, forecasts
 
 
