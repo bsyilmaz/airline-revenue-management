@@ -14,7 +14,8 @@
 - Fast single-leg engine, identical to the reference on every tested departure
 - Cancellations, no-shows, refunds and denied boarding
 - Booking limits for reservation systems, contract checks for other packages
-- Experiments `s1`, `s3`, `forecast`, `unconstrain`, `overbook` and `loop`
+- Experiments `s1`, `s3`, `forecast`, `unconstrain`, `overbook`, `loop` and `spiral`
+- Customers who buy down, and overbooking as a dynamic program
 
 ## Measured
 See `benchmarks/results/`. Working hypotheses so far:
@@ -22,12 +23,12 @@ See `benchmarks/results/`. Working hypotheses so far:
 - "Decomposition beats fixed bid prices and has a tighter bound": bound true in every row; revenue true at 0.8 and 1.2, **false at 1.6**, where fixed bid prices earn slightly more.
 - "The tie explains the weak fixed bid prices at 1.2": supported. Allocation and re-solving both repair it.
 - "With known open intervals, the exposure estimator has no larger error than EM": held in all three settings.
-- "Without unconstraining, a repeated forecast loop drifts downward": **not supported**. The forecast drops once and then stays; revenue loses about half a percent.
+- "Without unconstraining, a repeated forecast loop drifts downward": **not supported**. The forecast drops once and then stays; revenue loses about half a percent. **Supported once half the customers buy down**: revenue falls from 88% to 75% of the reference.
 - "The static overbooking rule finds the best level": false, it is too cautious because it ignores cancellations.
 
 ## Next
-1. Customers who buy down when cheaper classes are open, then repeat the forecast loop
-2. Dynamic overbooking program that knows cancellations
+1. Choice-based dynamic program that expects customers to buy down
+2. Forecasts that separate switching from real low-fare demand
 3. API service and analyst screen
 4. Freeze the public interface (v0.9)
 
