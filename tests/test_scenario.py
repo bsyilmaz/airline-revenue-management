@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
@@ -54,3 +56,16 @@ def test_scaled_demand_keeps_everything_else() -> None:
     assert scaled.products == base.products
     with pytest.raises(ScenarioError, match="periods"):
         base.with_demand(3)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"cancel_hazard": 1.0}, {"show_rate": 0.0}, {"refund_share": 1.1}, {"denied_cost": -1.0}],
+)
+def test_attrition_is_validated_and_part_of_the_hash(change: dict[str, float]) -> None:
+    with pytest.raises(ScenarioError):
+        replace(make(), **change)
+    valid = replace(make(), show_rate=0.9)
+    assert valid.has_attrition
+    assert not make().has_attrition
+    assert valid.scenario_hash != make().scenario_hash

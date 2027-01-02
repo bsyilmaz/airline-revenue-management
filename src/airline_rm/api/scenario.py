@@ -35,6 +35,14 @@ class Scenario:
     rates: FloatArray
     market: str = "AAA-BBB"
     horizon_days: float = 360.0
+    cancel_hazard: float = 0.0
+    """Chance that a booking is cancelled in any one later period."""
+    show_rate: float = 1.0
+    """Chance that a booking held at departure shows up."""
+    refund_share: float = 0.0
+    """Share of the fare returned after a cancellation or a no-show."""
+    denied_cost: float = 0.0
+    """Cost per passenger who shows up and finds no seat."""
 
     def __post_init__(self) -> None:
         rates = np.array(self.rates, dtype=np.float64, copy=True)
@@ -48,6 +56,12 @@ class Scenario:
             raise ScenarioError(
                 f"more than one expected event in a period (peak {peak:.3f}); "
                 f"use at least {suggestion} periods"
+            )
+        if not 0 <= self.cancel_hazard < 1 or not 0 < self.show_rate <= 1:
+            raise ScenarioError("need 0 <= cancel_hazard < 1 and 0 < show_rate <= 1")
+        if not 0 <= self.refund_share <= 1 or not 0 <= self.denied_cost < math.inf:
+            raise ScenarioError(
+                "need 0 <= refund_share <= 1 and a finite, non-negative denied_cost"
             )
         ids = [p.product_id for p in self.products]
         if len(set(ids)) != len(ids):
@@ -67,6 +81,11 @@ class Scenario:
     def with_demand(self, multiplier: float) -> "Scenario":
         """Same flight and products with every request rate multiplied."""
         return replace(self, name=f"{self.name}x{multiplier:g}", rates=self.rates * multiplier)
+
+    @property
+    def has_attrition(self) -> bool:
+        """Whether some bookings do not turn into passengers."""
+        return self.cancel_hazard > 0 or self.show_rate < 1
 
     @property
     def periods(self) -> int:
@@ -98,6 +117,12 @@ class Scenario:
             "shape": list(self.rates.shape),
             "market": self.market,
             "horizon_days": self.horizon_days,
+            "attrition": [
+                self.cancel_hazard,
+                self.show_rate,
+                self.refund_share,
+                self.denied_cost,
+            ],
         }
         digest = hashlib.sha256(json.dumps(header, sort_keys=True).encode())
         digest.update(self.rates.astype("<f8").tobytes())
