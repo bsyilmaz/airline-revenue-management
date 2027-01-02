@@ -9,6 +9,7 @@ from airline_rm.api.scenario import Scenario
 from airline_rm.api.types import Event, InventoryView, Offer, ShoppingRequest
 from airline_rm.control.emsr import emsr_a_protection, emsr_b_protection
 from airline_rm.control.fcfs import filed_offers
+from airline_rm.demand.latent import IntArray
 
 Protection = Callable[[Sequence[float], Sequence[float]], tuple[int, ...]]
 
@@ -41,7 +42,16 @@ class EMSRbPolicy:
         ]
         offers = filed_offers(scenario)
         self._offers = tuple(offers[j] for j in order)
+        self._order = order
         self._hash = scenario.scenario_hash
+
+    def seats_needed(self, scenario: Scenario) -> IntArray:
+        """Smallest seat count at which each product is offered, per period."""
+        stage = np.searchsorted(self._starts, np.arange(scenario.periods), side="right") - 1
+        by_fare = np.array(self._levels, dtype=np.int64)[stage] + 1
+        needed = np.empty_like(by_fare)
+        needed[:, self._order] = by_fare
+        return needed
 
     def reset(self, scenario: Scenario, rng: np.random.Generator) -> None:
         if scenario.scenario_hash != self._hash:

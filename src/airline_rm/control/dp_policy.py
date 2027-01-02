@@ -7,6 +7,7 @@ from airline_rm.api.scenario import Scenario
 from airline_rm.api.types import Event, InventoryView, Offer, ShoppingRequest
 from airline_rm.control.dp_leg import LegSolution, solve_leg
 from airline_rm.control.fcfs import filed_offers
+from airline_rm.demand.latent import IntArray
 
 
 class DPPolicy:
@@ -19,6 +20,19 @@ class DPPolicy:
         self.solution: LegSolution = solve_leg(forecast or scenario)
         self._hash = scenario.scenario_hash
         self._leg = next(iter(scenario.capacity))
+
+    def seats_needed(self, scenario: Scenario) -> IntArray:
+        """Smallest seat count at which each product is accepted, or one more than exist.
+
+        Well defined because the value of a seat never rises with the number of seats left.
+        """
+        bid = self.solution.bid_price
+        never = bid.shape[1]
+        columns = []
+        for product in scenario.products:
+            accepted = bid <= product.fare
+            columns.append(np.where(accepted.any(axis=1), accepted.argmax(axis=1), never))
+        return np.column_stack(columns).astype(np.int64)
 
     def reset(self, scenario: Scenario, rng: np.random.Generator) -> None:
         if scenario.scenario_hash != self._hash:

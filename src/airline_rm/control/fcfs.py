@@ -4,6 +4,7 @@ import numpy as np
 
 from airline_rm.api.scenario import Scenario
 from airline_rm.api.types import Event, InventoryView, Offer, ShoppingRequest
+from airline_rm.demand.latent import IntArray
 
 
 def filed_offers(scenario: Scenario) -> tuple[Offer, ...]:
@@ -19,6 +20,11 @@ def fits(offer: Offer, inv: InventoryView) -> bool:
 
 class FCFS:
     """Baseline without any control."""
+
+    @staticmethod
+    def seats_needed(scenario: Scenario) -> IntArray:
+        """A request is accepted whenever one seat is left."""
+        return np.ones((scenario.periods, len(scenario.products)), dtype=np.int64)
 
     def reset(self, scenario: Scenario, rng: np.random.Generator) -> None:
         self._offers = filed_offers(scenario)
