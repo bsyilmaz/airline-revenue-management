@@ -48,3 +48,30 @@ def test_check_detects_a_tampered_balance() -> None:
     ledger._remaining["A"] += 1
     with pytest.raises(AssertionError, match="seats not conserved"):
         ledger.check()
+
+
+@given(st.lists(st.tuples(st.sampled_from(["sell", "cancel"]), st.integers(0, 9)), max_size=30))
+def test_sales_and_cancellations_conserve_seats_and_money(steps: list[tuple[str, int]]) -> None:
+    ledger = Ledger(SCENARIO, {"A": 4, "B": 3})
+    for action, pick in steps:
+        if action == "sell":
+            try:
+                ledger.sell(THRU if pick % 2 else LOCAL)
+            except PolicyError:
+                pass
+        elif ledger.active:
+            number = list(ledger.active)[pick % len(ledger.active)]
+            ledger.cancel(number, refund=ledger.active[number].price * pick / 10)
+        ledger.check()
+
+
+def test_a_booking_is_cancelled_once_and_never_overrefunded() -> None:
+    ledger = Ledger(SCENARIO)
+    number = ledger.sell(LOCAL)
+    with pytest.raises(PolicyError, match="refund"):
+        ledger.cancel(number, 101)
+    ledger.cancel(number, 40)
+    assert ledger.revenue == 60
+    assert ledger.remaining["A"] == 3
+    with pytest.raises(PolicyError, match="already cancelled"):
+        ledger.cancel(number, 0)
