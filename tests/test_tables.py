@@ -1,6 +1,9 @@
+from pathlib import Path
+
 import numpy as np
 import pytest
 
+from airline_rm.api.errors import ScenarioMismatchError
 from airline_rm.api.protocols import OpportunityCostProvider
 from airline_rm.api.tables import BidPriceTable
 from airline_rm.control.cost_policy import CostPolicy
@@ -32,3 +35,17 @@ def test_generic_policy_reproduces_the_dedicated_one() -> None:
     a = simulate(scenario, {"p": CostPolicy(table)}, n_departures=20, seed=8)
     b = simulate(scenario, {"p": DPPolicy(scenario)}, n_departures=20, seed=8)
     np.testing.assert_array_equal(a.revenue, b.revenue)
+
+
+def test_saved_table_returns_unchanged_and_only_for_its_scenario(tmp_path: Path) -> None:
+    scenario = s1_single_leg(1.2, periods=500)
+    table = BidPriceTable({"LEG": solve_leg(scenario).bid_price}, scenario.scenario_hash)
+    path = tmp_path / "table.npz"
+    table.save(path, method="leg-dp")
+    np.testing.assert_array_equal(
+        BidPriceTable.load(path, scenario).prices["LEG"], table.prices["LEG"]
+    )
+    other = scenario.with_demand(0.9)
+    with pytest.raises(ScenarioMismatchError):
+        BidPriceTable.load(path, other)
+    assert BidPriceTable.load(path, other, allow_mismatch=True).scenario_hash == table.scenario_hash
