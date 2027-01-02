@@ -2,6 +2,7 @@
   "experiment": "loop",
   "seed": 20270101,
   "histories": 60,
+  "flexible_share": 0.0,
   "true_top": 23.999999999999975,
   "true_all": 185.9999999999999,
   "rows": [

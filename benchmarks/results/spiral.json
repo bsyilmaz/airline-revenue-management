@@ -1,0 +1,190 @@
+{
+  "experiment": "spiral",
+  "seed": 20270101,
+  "histories": 60,
+  "flexible_share": 0.5,
+  "true_top": 23.999999999999975,
+  "true_all": 185.9999999999999,
+  "rows": [
+    {
+      "method": "Average of sales",
+      "cycle": 1,
+      "share_of_optimum": 0.8812057613328638,
+      "low": 0.8746545605920488,
+      "high": 0.8877569620736787,
+      "forecast_top": 24.055948347804367,
+      "forecast_all": 189.19632510688118
+    },
+    {
+      "method": "Average of sales",
+      "cycle": 2,
+      "share_of_optimum": 0.8458846196185216,
+      "low": 0.8419738023249369,
+      "high": 0.8497954369121062,
+      "forecast_top": 13.196666666666669,
+      "forecast_all": 97.29350000000001
+    },
+    {
+      "method": "Average of sales",
+      "cycle": 5,
+      "share_of_optimum": 0.815581283867102,
+      "low": 0.8121910992261276,
+      "high": 0.8189714685080765,
+      "forecast_top": 11.41611111111111,
+      "forecast_all": 99.89944444444443
+    },
+    {
+      "method": "Average of sales",
+      "cycle": 10,
+      "share_of_optimum": 0.7827701307694361,
+      "low": 0.7801637096364248,
+      "high": 0.7853765519024475,
+      "forecast_top": 10.408333333333335,
+      "forecast_all": 99.99388888888889
+    },
+    {
+      "method": "Average of sales",
+      "cycle": 20,
+      "share_of_optimum": 0.7518295271469139,
+      "low": 0.7489400963434042,
+      "high": 0.7547189579504235,
+      "forecast_top": 9.455555555555557,
+      "forecast_all": 99.99777777777778
+    },
+    {
+      "method": "Poisson EM",
+      "cycle": 1,
+      "share_of_optimum": 0.8812057613328638,
+      "low": 0.8746545605920488,
+      "high": 0.8877569620736787,
+      "forecast_top": 24.055948347804367,
+      "forecast_all": 189.19632510688118
+    },
+    {
+      "method": "Poisson EM",
+      "cycle": 2,
+      "share_of_optimum": 0.8613972612031607,
+      "low": 0.856102414258355,
+      "high": 0.8666921081479665,
+      "forecast_top": 14.569211135608267,
+      "forecast_all": 179.5417308056535
+    },
+    {
+      "method": "Poisson EM",
+      "cycle": 5,
+      "share_of_optimum": 0.8791571676824886,
+      "low": 0.8747779362539239,
+      "high": 0.8835363991110534,
+      "forecast_top": 16.682261812254406,
+      "forecast_all": 188.18688865913356
+    },
+    {
+      "method": "Poisson EM",
+      "cycle": 10,
+      "share_of_optimum": 0.8682671608425755,
+      "low": 0.8637937779827278,
+      "high": 0.8727405437024232,
+      "forecast_top": 16.08697628316405,
+      "forecast_all": 192.77118744357537
+    },
+    {
+      "method": "Poisson EM",
+      "cycle": 20,
+      "share_of_optimum": 0.8764756487018697,
+      "low": 0.8717711986796853,
+      "high": 0.881180098724054,
+      "forecast_top": 16.418628659304414,
+      "forecast_all": 198.3878386510509
+    },
+    {
+      "method": "Exposure",
+      "cycle": 1,
+      "share_of_optimum": 0.8812057613328638,
+      "low": 0.8746545605920488,
+      "high": 0.8877569620736787,
+      "forecast_top": 24.055948347804367,
+      "forecast_all": 189.19632510688118
+    },
+    {
+      "method": "Exposure",
+      "cycle": 2,
+      "share_of_optimum": 0.8568723336277688,
+      "low": 0.8522567420072847,
+      "high": 0.8614879252482529,
+      "forecast_top": 13.743491402270628,
+      "forecast_all": 214.82091271267865
+    },
+    {
+      "method": "Exposure",
+      "cycle": 5,
+      "share_of_optimum": 0.856093933178739,
+      "low": 0.8521738255670829,
+      "high": 0.8600140407903952,
+      "forecast_top": 14.44055317205838,
+      "forecast_all": 211.72404018086579
+    },
+    {
+      "method": "Exposure",
+      "cycle": 10,
+      "share_of_optimum": 0.8501761356227262,
+      "low": 0.8460359938388043,
+      "high": 0.8543162774066481,
+      "forecast_top": 14.791029618175395,
+      "forecast_all": 211.18010767772978
+    },
+    {
+      "method": "Exposure",
+      "cycle": 20,
+      "share_of_optimum": 0.8579688251947423,
+      "low": 0.8540847929100183,
+      "high": 0.8618528574794663,
+      "forecast_top": 15.100511560389391,
+      "forecast_all": 211.20022151287893
+    },
+    {
+      "method": "True demand",
+      "cycle": 1,
+      "share_of_optimum": 0.8869498572545048,
+      "low": 0.8807797426484246,
+      "high": 0.893119971860585,
+      "forecast_top": 23.99999999999998,
+      "forecast_all": 185.9999999999999
+    },
+    {
+      "method": "True demand",
+      "cycle": 2,
+      "share_of_optimum": 0.8850499956285603,
+      "low": 0.8788191715319604,
+      "high": 0.8912808197251603,
+      "forecast_top": 23.99999999999998,
+      "forecast_all": 185.9999999999999
+    },
+    {
+      "method": "True demand",
+      "cycle": 5,
+      "share_of_optimum": 0.8919068676453972,
+      "low": 0.8864024058248092,
+      "high": 0.8974113294659851,
+      "forecast_top": 23.99999999999998,
+      "forecast_all": 185.9999999999999
+    },
+    {
+      "method": "True demand",
+      "cycle": 10,
+      "share_of_optimum": 0.8826789683193816,
+      "low": 0.8770463974170021,
+      "high": 0.8883115392217612,
+      "forecast_top": 23.99999999999998,
+      "forecast_all": 185.9999999999999
+    },
+    {
+      "method": "True demand",
+      "cycle": 20,
+      "share_of_optimum": 0.8934017873362115,
+      "low": 0.8872110590384991,
+      "high": 0.8995925156339238,
+      "forecast_top": 23.99999999999998,
+      "forecast_all": 185.9999999999999
+    }
+  ]
+}
