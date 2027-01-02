@@ -1,0 +1,129 @@
+{
+  "experiment": "unconstrain",
+  "seed": 20270101,
+  "datasets": 400,
+  "departures": 30,
+  "true_mean": 20.0,
+  "rows": [
+    {
+      "mean_limit": 28,
+      "closed_share": 0.077,
+      "estimator": "Average of sales",
+      "bias": -0.14008333333333328,
+      "rmse": 0.7622536031764989,
+      "failures": 0
+    },
+    {
+      "mean_limit": 28,
+      "closed_share": 0.077,
+      "estimator": "Average of open departures",
+      "bias": -0.644317241265592,
+      "rmse": 0.9800070788844398,
+      "failures": 0
+    },
+    {
+      "mean_limit": 28,
+      "closed_share": 0.077,
+      "estimator": "Normal EM",
+      "bias": 0.03983333651948428,
+      "rmse": 0.8152287107958331,
+      "failures": 0
+    },
+    {
+      "mean_limit": 28,
+      "closed_share": 0.077,
+      "estimator": "Poisson EM",
+      "bias": 0.019374800041202542,
+      "rmse": 0.8067634817801846,
+      "failures": 0
+    },
+    {
+      "mean_limit": 28,
+      "closed_share": 0.077,
+      "estimator": "Exposure",
+      "bias": 0.012769009507208438,
+      "rmse": 0.8023930909090131,
+      "failures": 0
+    },
+    {
+      "mean_limit": 20,
+      "closed_share": 0.5285833333333333,
+      "estimator": "Average of sales",
+      "bias": -2.0138333333333334,
+      "rmse": 2.0808011277710645,
+      "failures": 0
+    },
+    {
+      "mean_limit": 20,
+      "closed_share": 0.5285833333333333,
+      "estimator": "Average of open departures",
+      "bias": -3.1764647207400483,
+      "rmse": 3.2679330846509864,
+      "failures": 0
+    },
+    {
+      "mean_limit": 20,
+      "closed_share": 0.5285833333333333,
+      "estimator": "Normal EM",
+      "bias": 0.2917747450621177,
+      "rmse": 1.225399183038576,
+      "failures": 0
+    },
+    {
+      "mean_limit": 20,
+      "closed_share": 0.5285833333333333,
+      "estimator": "Poisson EM",
+      "bias": 0.11374524477186028,
+      "rmse": 0.9926285737572467,
+      "failures": 0
+    },
+    {
+      "mean_limit": 20,
+      "closed_share": 0.5285833333333333,
+      "estimator": "Exposure",
+      "bias": 0.08084292009335758,
+      "rmse": 0.897850480690349,
+      "failures": 0
+    },
+    {
+      "mean_limit": 14,
+      "closed_share": 0.89725,
+      "estimator": "Average of sales",
+      "bias": -6.2651666666666666,
+      "rmse": 6.281666887768635,
+      "failures": 0
+    },
+    {
+      "mean_limit": 14,
+      "closed_share": 0.89725,
+      "estimator": "Average of open departures",
+      "bias": -6.323508019395748,
+      "rmse": 6.490489300335133,
+      "failures": 17
+    },
+    {
+      "mean_limit": 14,
+      "closed_share": 0.89725,
+      "estimator": "Normal EM",
+      "bias": -0.1490385047262327,
+      "rmse": 2.240746636260775,
+      "failures": 78
+    },
+    {
+      "mean_limit": 14,
+      "closed_share": 0.89725,
+      "estimator": "Poisson EM",
+      "bias": 0.2197247080178517,
+      "rmse": 1.5861030288677913,
+      "failures": 17
+    },
+    {
+      "mean_limit": 14,
+      "closed_share": 0.89725,
+      "estimator": "Exposure",
+      "bias": 0.028482857211526255,
+      "rmse": 0.9695886824980421,
+      "failures": 0
+    }
+  ]
+}

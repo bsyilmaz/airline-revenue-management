@@ -27,6 +27,36 @@
     },
     {
       "case": 0.8,
+      "policy": "Bid prices, 20 updates",
+      "mean_revenue": 3059.66,
+      "gain": 0.27975339005027555,
+      "gain_low": 0.2736300838531617,
+      "gain_high": 0.28587669624738943,
+      "share_of_optimum": 0.9719064977529184,
+      "load_factor": 0.9103375
+    },
+    {
+      "case": 0.8,
+      "policy": "Allocation, set once",
+      "mean_revenue": 2948.195,
+      "gain": 0.23313131059636438,
+      "gain_low": 0.2263303051327266,
+      "gain_high": 0.23993231606000218,
+      "share_of_optimum": 0.936499440180499,
+      "load_factor": 0.8439125000000001
+    },
+    {
+      "case": 0.8,
+      "policy": "Allocation, 20 updates",
+      "mean_revenue": 3080.095,
+      "gain": 0.2883006667168584,
+      "gain_low": 0.28136335419044334,
+      "gain_high": 0.29523797924327344,
+      "share_of_optimum": 0.978397712228246,
+      "load_factor": 0.8824375
+    },
+    {
+      "case": 0.8,
       "policy": "Decomposition by leg",
       "mean_revenue": 3125.855,
       "gain": 0.30744054341188365,
@@ -87,6 +117,36 @@
     },
     {
       "case": 1.2,
+      "policy": "Bid prices, 20 updates",
+      "mean_revenue": 3715.695,
+      "gain": 0.6839158335523754,
+      "gain_low": 0.6762502325863813,
+      "gain_high": 0.6915814345183695,
+      "share_of_optimum": 0.9732156130829075,
+      "load_factor": 0.923325
+    },
+    {
+      "case": 1.2,
+      "policy": "Allocation, set once",
+      "mean_revenue": 3696.025,
+      "gain": 0.6750015861650156,
+      "gain_low": 0.6654126246523648,
+      "gain_high": 0.6845905476776664,
+      "share_of_optimum": 0.9680636425607465,
+      "load_factor": 0.8518000000000001
+    },
+    {
+      "case": 1.2,
+      "policy": "Allocation, 20 updates",
+      "mean_revenue": 3727.82,
+      "gain": 0.6894107623562256,
+      "gain_low": 0.6806049161913226,
+      "gain_high": 0.6982166085211285,
+      "share_of_optimum": 0.9763913956238939,
+      "load_factor": 0.8861625
+    },
+    {
+      "case": 1.2,
       "policy": "Decomposition by leg",
       "mean_revenue": 3789.065,
       "gain": 0.7171663841782308,
@@ -144,6 +204,36 @@
       "gain_high": 1.0715814508253232,
       "share_of_optimum": 0.9915761709808997,
       "load_factor": 0.8972374999999999
+    },
+    {
+      "case": 1.6,
+      "policy": "Bid prices, 20 updates",
+      "mean_revenue": 4346.6,
+      "gain": 1.0665522438442268,
+      "gain_low": 1.0581713507907697,
+      "gain_high": 1.0749331368976838,
+      "share_of_optimum": 0.9934297381774717,
+      "load_factor": 0.9182874999999999
+    },
+    {
+      "case": 1.6,
+      "policy": "Allocation, set once",
+      "mean_revenue": 4194.42,
+      "gain": 0.9941996186962456,
+      "gain_low": 0.984004298260989,
+      "gain_high": 1.0043949391315021,
+      "share_of_optimum": 0.9586484982299615,
+      "load_factor": 0.85635
+    },
+    {
+      "case": 1.6,
+      "policy": "Allocation, 20 updates",
+      "mean_revenue": 4267.875,
+      "gain": 1.0291231439968431,
+      "gain_low": 1.0202980204544378,
+      "gain_high": 1.0379482675392484,
+      "share_of_optimum": 0.9754368802797995,
+      "load_factor": 0.8981625
     },
     {
       "case": 1.6,
