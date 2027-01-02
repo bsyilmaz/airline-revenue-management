@@ -1,6 +1,8 @@
 from collections import Counter
+from dataclasses import replace
 
 import numpy as np
+import pytest
 
 from airline_rm.demand.latent import departure_rng, draw_arrivals, draw_requests
 from airline_rm.demand.reference import s1_single_leg
@@ -38,3 +40,24 @@ def test_arrays_and_objects_describe_the_same_requests() -> None:
     requests = draw_requests(scenario, departure_rng(2, 0, 0))
     assert [r.t for r in requests] == periods.tolist()
     assert [r.product_id for r in requests] == [scenario.products[j].product_id for j in products]
+
+
+def test_attrition_rates_and_unchanged_arrivals() -> None:
+    plain = s1_single_leg(1.2)
+    scenario = replace(plain, cancel_hazard=0.0005, show_rate=0.9)
+    drawn = [
+        r
+        for d in range(100)
+        for r in draw_requests(scenario, departure_rng(4, d, 0), departure_rng(4, d, 2))
+    ]
+    untouched = [r for d in range(100) for r in draw_requests(plain, departure_rng(4, d, 0))]
+    assert [(r.t, r.product_id) for r in drawn] == [(r.t, r.product_id) for r in untouched]
+    survive = np.mean([(1 - 0.0005) ** (scenario.periods - 1 - r.t) for r in drawn])
+    assert np.mean([r.cancel_at is None for r in drawn]) == pytest.approx(survive, abs=0.02)
+    assert np.mean([r.shows for r in drawn]) == pytest.approx(0.9, abs=0.01)
+    assert all(r.cancel_at is None or r.t < r.cancel_at < scenario.periods for r in drawn)
+
+
+def test_attrition_needs_its_own_generator() -> None:
+    with pytest.raises(ValueError, match="own generator"):
+        draw_requests(replace(s1_single_leg(), show_rate=0.9), departure_rng(1, 0, 0))

@@ -17,6 +17,9 @@ class LatentRequest:
     uid: int
     t: int
     product_id: str
+    cancel_at: int | None = None
+    """Period in which a booking would be cancelled, if it is made."""
+    shows: bool = True
 
 
 def departure_rng(seed: int, departure: int, stream: int) -> np.random.Generator:
@@ -35,11 +38,29 @@ def draw_arrivals(scenario: Scenario, rng: np.random.Generator) -> tuple[IntArra
     return periods, products
 
 
-def draw_requests(scenario: Scenario, rng: np.random.Generator) -> tuple[LatentRequest, ...]:
-    """Draw at most one request per period with probabilities ``scenario.rates``."""
+def draw_requests(
+    scenario: Scenario, rng: np.random.Generator, attrition: np.random.Generator | None = None
+) -> tuple[LatentRequest, ...]:
+    """Draw at most one request per period with probabilities ``scenario.rates``.
+
+    Cancellation and no-show are fixed in advance for every request, booked or not, and come
+    from their own generator. Policies that accept different requests therefore still face the
+    same people, and adding attrition does not change who asks.
+    """
     periods, products = draw_arrivals(scenario, rng)
     ids = [p.product_id for p in scenario.products]
+    cancel: list[int | None] = [None] * periods.size
+    shows = [True] * periods.size
+    if scenario.has_attrition:
+        if attrition is None:
+            raise ValueError("a scenario with attrition needs its own generator")
+        if scenario.cancel_hazard > 0:
+            when = periods + attrition.geometric(scenario.cancel_hazard, periods.size)
+            cancel = [int(c) if c < scenario.periods else None for c in when]
+        shows = (attrition.random(periods.size) < scenario.show_rate).tolist()
     return tuple(
-        LatentRequest(uid, t, ids[j])
-        for uid, (t, j) in enumerate(zip(periods.tolist(), products.tolist(), strict=True))
+        LatentRequest(uid, t, ids[j], c, s)
+        for uid, (t, j, c, s) in enumerate(
+            zip(periods.tolist(), products.tolist(), cancel, shows, strict=True)
+        )
     )
