@@ -17,6 +17,8 @@ def hindsight_revenue(scenario: Scenario, *, n_departures: int, seed: int) -> Fl
         u != 1 for p in scenario.products for u in p.resource_use.values()
     ):
         raise ScenarioError("this bound needs one leg and one-seat products")
+    if scenario.has_attrition:
+        raise ScenarioError("with cancellations a seat can be sold twice; this is no bound then")
     seats = next(iter(scenario.capacity.values()))
     fares = {p.product_id: p.fare for p in scenario.products}
     out = np.zeros(n_departures)

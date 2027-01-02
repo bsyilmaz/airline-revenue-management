@@ -27,6 +27,8 @@ def simulate_thresholds(
         u != 1 for p in scenario.products for u in p.resource_use.values()
     ):
         raise ScenarioError("the fast engine needs one leg and one-seat products")
+    if scenario.has_attrition:
+        raise ScenarioError("the fast engine does not know cancellations or no-shows")
     if n_departures < 1:
         raise ValueError("n_departures must be at least 1")
     capacity = next(iter(scenario.capacity.values()))

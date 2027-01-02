@@ -1,5 +1,6 @@
 """Reference simulator. Clarity over speed; a faster engine must reproduce it exactly."""
 
+import heapq
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
@@ -15,6 +16,7 @@ from airline_rm.sim.ledger import Ledger
 
 DEMAND_STREAM = 0
 POLICY_STREAM = 1
+ATTRITION_STREAM = 2
 
 
 @dataclass(frozen=True)
@@ -26,12 +28,23 @@ class SimResult:
     seed: int
     revenue: FloatArray
     seats_sold: FloatArray
+    """Occupied seats at departure, summed over resources."""
     capacity: int
     events: tuple[tuple[Event, ...], ...] = field(default=(), repr=False)
+    denied: FloatArray | None = None
+    """Passengers left behind per departure, when attrition or overbooking is simulated."""
 
     @property
     def load_factor(self) -> float:
         return float(self.seats_sold.mean() / self.capacity) if self.capacity else 0.0
+
+
+@dataclass(frozen=True)
+class Departure:
+    ledger: Ledger
+    log: tuple[Event, ...]
+    occupied: int
+    denied: int
 
 
 def run_departure(
@@ -39,32 +52,81 @@ def run_departure(
     policy: SellerPolicy,
     requests: tuple[LatentRequest, ...],
     choice: ChoiceModel,
-) -> tuple[Ledger, tuple[Event, ...]]:
+    authorised: Mapping[str, int] | None = None,
+) -> Departure:
     """Offer, let the customer choose, book. The policy only ever sees the public request."""
-    ledger = Ledger(scenario)
+    ledger = Ledger(scenario, authorised)
     log: list[Event] = []
+    pending: list[tuple[int, int, LatentRequest]] = []  # cancellations by period
+    booked: dict[int, LatentRequest] = {}
     days_per_period = scenario.horizon_days / scenario.periods
+
+    def record(event: Event) -> None:
+        policy.observe(event)
+        log.append(event)
+
+    def cancel_until(period: int) -> None:
+        while pending and pending[0][0] <= period:
+            when, number, latent = heapq.heappop(pending)
+            refund = ledger.active[number].price * scenario.refund_share
+            booking = ledger.cancel(number, refund)
+            del booked[number]
+            record(Event(latent.uid, when, EventKind.CANCELLED, booking.product_id, -refund))
+
     for latent in requests:
+        cancel_until(latent.t)
         context = MarketContext(scenario.market, (scenario.periods - latent.t) * days_per_period)
         request = ShoppingRequest(latent.uid, latent.t, context)
         view = InventoryView(latent.t, ledger.remaining, ledger.bookings)
         offers = policy.offer(request, view)
         if not offers:
-            event = Event(latent.uid, latent.t, EventKind.NO_OFFER)
-        else:
-            pick = choice.choose(offers, latent, context)
-            if pick is None:
-                event = Event(latent.uid, latent.t, EventKind.REJECTED_BY_CUSTOMER)
-            else:
-                chosen = offers[pick]
-                ledger.sell(chosen)
-                event = Event(
-                    latent.uid, latent.t, EventKind.BOOKED, chosen.product_id, chosen.price
+            record(Event(latent.uid, latent.t, EventKind.NO_OFFER))
+            continue
+        pick = choice.choose(offers, latent, context)
+        if pick is None:
+            record(Event(latent.uid, latent.t, EventKind.REJECTED_BY_CUSTOMER))
+            continue
+        chosen = offers[pick]
+        number = ledger.sell(chosen)
+        booked[number] = latent
+        if latent.cancel_at is not None:
+            heapq.heappush(pending, (latent.cancel_at, number, latent))
+        record(Event(latent.uid, latent.t, EventKind.BOOKED, chosen.product_id, chosen.price))
+    cancel_until(scenario.periods - 1)
+
+    present = []
+    for number, latent in booked.items():
+        booking = ledger.active[number]
+        if latent.shows:
+            present.append((latent, booking))
+            continue
+        refund = booking.price * scenario.refund_share
+        ledger.pay(refund)
+        record(Event(latent.uid, scenario.periods, EventKind.NO_SHOW, booking.product_id, -refund))
+    occupied = sum(sum(b.resource_use.values()) for _, b in present)
+    denied = 0
+    if len(scenario.capacity) == 1:
+        # Every passenger uses one leg, so whoever does not fit is simply left behind.
+        excess = occupied - next(iter(scenario.capacity.values()))
+        for latent, booking in reversed(present):
+            if excess <= 0:
+                break
+            units = sum(booking.resource_use.values())
+            excess -= units
+            occupied -= units
+            denied += 1
+            ledger.pay(scenario.denied_cost)
+            record(
+                Event(
+                    latent.uid,
+                    scenario.periods,
+                    EventKind.DENIED_BOARDING,
+                    booking.product_id,
+                    -scenario.denied_cost,
                 )
-        policy.observe(event)
-        log.append(event)
+            )
     ledger.check()
-    return ledger, tuple(log)
+    return Departure(ledger, tuple(log), occupied, denied)
 
 
 def simulate(
@@ -74,29 +136,43 @@ def simulate(
     n_departures: int,
     seed: int,
     choice: ChoiceModel | None = None,
+    authorised: Mapping[str, int] | None = None,
     keep_events: bool = False,
 ) -> SimResult:
     """Simulate independent departures for one seller.
 
     ``policies`` is a mapping because several sellers will share a market later; exactly one
     is supported now. Runs with the same seed see identical customers whatever the policy.
+    ``authorised`` lets the seller book more seats than exist; policies then see the seats left
+    to sell, not the physical ones.
     """
     if len(policies) != 1:
         raise PolicyError("exactly one seller is supported for now")
     if n_departures < 1:
         raise ValueError("n_departures must be at least 1")
+    if authorised is not None and len(scenario.capacity) != 1:
+        raise PolicyError("overbooking is supported on one leg only")
     seller, policy = next(iter(policies.items()))
     model = choice if choice is not None else IndependentDemand()
-    revenue = np.zeros(n_departures)
-    sold = np.zeros(n_departures)
+    revenue, occupied, denied = (np.zeros(n_departures) for _ in range(3))
     events: list[tuple[Event, ...]] = []
     for d in range(n_departures):
         policy.reset(scenario, departure_rng(seed, d, POLICY_STREAM))
-        requests = draw_requests(scenario, departure_rng(seed, d, DEMAND_STREAM))
-        ledger, log = run_departure(scenario, policy, requests, model)
-        revenue[d] = ledger.revenue
-        sold[d] = sum(scenario.capacity.values()) - sum(ledger.remaining.values())
+        attrition = departure_rng(seed, d, ATTRITION_STREAM) if scenario.has_attrition else None
+        requests = draw_requests(scenario, departure_rng(seed, d, DEMAND_STREAM), attrition)
+        result = run_departure(scenario, policy, requests, model, authorised)
+        revenue[d] = result.ledger.revenue
+        occupied[d] = result.occupied
+        denied[d] = result.denied
         if keep_events:
-            events.append(log)
-    capacity = sum(scenario.capacity.values())
-    return SimResult(seller, scenario.scenario_hash, seed, revenue, sold, capacity, tuple(events))
+            events.append(result.log)
+    return SimResult(
+        seller,
+        scenario.scenario_hash,
+        seed,
+        revenue,
+        occupied,
+        sum(scenario.capacity.values()),
+        tuple(events),
+        denied,
+    )

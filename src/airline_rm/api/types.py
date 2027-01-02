@@ -51,6 +51,9 @@ class EventKind(StrEnum):
     BOOKED = "booked"
     NO_OFFER = "no_offer"
     REJECTED_BY_CUSTOMER = "rejected_by_customer"
+    CANCELLED = "cancelled"
+    NO_SHOW = "no_show"
+    DENIED_BOARDING = "denied_boarding"
 
 
 @dataclass(frozen=True, slots=True)
