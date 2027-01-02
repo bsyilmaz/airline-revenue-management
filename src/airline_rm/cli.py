@@ -28,7 +28,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     bench = commands.add_parser("bench", help="run a reproducible experiment")
     bench.add_argument(
-        "experiment", choices=sorted([*EXPERIMENTS, "unconstrain", "overbook", "loop"])
+        "experiment", choices=sorted([*EXPERIMENTS, "unconstrain", "overbook", "loop", "spiral"])
     )
     bench.add_argument("--departures", type=int, default=4000)
     bench.add_argument("--seed", type=int, default=20270101)
@@ -40,8 +40,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     elif args.experiment == "overbook":
         overbooking = run_overbook(args.seed)
         content, table = overbooking.as_dict(), overbook_markdown(overbooking)
-    elif args.experiment == "loop":
-        loop = run_loop(args.seed)
+    elif args.experiment in ("loop", "spiral"):
+        loop = run_loop(args.seed, flexible_share=0.5 if args.experiment == "spiral" else 0.0)
         content, table = loop.as_dict(), loop_markdown(loop)
     else:
         report = EXPERIMENTS[args.experiment].run(args.departures, args.seed)
