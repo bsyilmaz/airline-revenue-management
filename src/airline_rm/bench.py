@@ -19,6 +19,7 @@ from airline_rm.control.emsr_policy import EMSRaPolicy, EMSRbPolicy
 from airline_rm.control.fcfs import FCFS
 from airline_rm.control.network_dp import ExactNetworkCost
 from airline_rm.control.partition import PartitionPolicy
+from airline_rm.control.resolve import AllocationPolicy, ResolvedBidPricePolicy
 from airline_rm.demand.reference import s1_single_leg, s3_two_legs
 from airline_rm.sim.engine import simulate
 from airline_rm.stats.compare import paired_gain
@@ -107,6 +108,9 @@ def _s3_rows(factor: float, departures: int, seed: int) -> list[Row]:
     split = decompose(scenario, linear.duals)
     policies: dict[str, SellerPolicy] = {
         "Fixed bid prices (DLP)": CostPolicy(BidPriceTable.constant(scenario, linear.duals)),
+        "Bid prices, 20 updates": ResolvedBidPricePolicy(scenario, 20),
+        "Allocation, set once": AllocationPolicy(scenario, 1),
+        "Allocation, 20 updates": AllocationPolicy(scenario, 20),
         "Decomposition by leg": CostPolicy(split.table),
         "Exact network program": CostPolicy(exact),
     }

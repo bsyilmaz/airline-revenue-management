@@ -15,7 +15,7 @@ def test_bench_writes_valid_json_and_the_same_table_twice(tmp_path: Path) -> Non
     assert report["departures"] == 20
 
 
-@pytest.mark.parametrize(("name", "rows"), [("s3", 3 * 6), ("forecast", 5 * 3)])
+@pytest.mark.parametrize(("name", "rows"), [("s3", 3 * 9), ("forecast", 5 * 3)])
 def test_other_experiments_run(tmp_path: Path, name: str, rows: int) -> None:
     assert main(["bench", name, "--departures", "10", "--out", str(tmp_path)]) == 0
     assert len(json.loads((tmp_path / f"{name}.json").read_text())["rows"]) == rows
