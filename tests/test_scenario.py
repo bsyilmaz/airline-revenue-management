@@ -69,3 +69,12 @@ def test_attrition_is_validated_and_part_of_the_hash(change: dict[str, float]) -
     assert valid.has_attrition
     assert not make().has_attrition
     assert valid.scenario_hash != make().scenario_hash
+
+
+def test_means_are_set_per_product_on_the_same_curve() -> None:
+    base = make(((0.2, 0.0), (0.1, 0.0)))
+    np.testing.assert_allclose(
+        base.with_means(np.array([0.6, 0.0])).rates, [[0.4, 0.0], [0.2, 0.0]]
+    )
+    with pytest.raises(ScenarioError, match="no booking curve"):
+        base.with_means(np.array([0.3, 0.1]))

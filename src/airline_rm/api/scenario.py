@@ -82,6 +82,20 @@ class Scenario:
         """Same flight and products with every request rate multiplied."""
         return replace(self, name=f"{self.name}x{multiplier:g}", rates=self.rates * multiplier)
 
+    def with_means(self, means: FloatArray) -> "Scenario":
+        """Same booking curves with a different expected demand per product.
+
+        A product without any demand has no curve to scale, so it must keep a mean of zero.
+        """
+        current = self.remaining_demand[0]
+        wanted = np.asarray(means, dtype=np.float64)
+        if wanted.shape != current.shape:
+            raise ScenarioError("need one mean per product")
+        if ((current == 0) & (wanted != 0)).any():
+            raise ScenarioError("a product without demand has no booking curve to scale")
+        factors = np.divide(wanted, current, out=np.zeros_like(wanted), where=current > 0)
+        return replace(self, name=f"{self.name}-means", rates=self.rates * factors)
+
     @property
     def has_attrition(self) -> bool:
         """Whether some bookings do not turn into passengers."""
