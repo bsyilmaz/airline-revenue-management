@@ -4,14 +4,18 @@ import os
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass, replace
 
+from airline_rm.api.protocols import SellerPolicy
 from airline_rm.api.scenario import Scenario
 from airline_rm.control.emsr_policy import EMSRbPolicy
 from airline_rm.demand.reference import s1_single_leg
+from airline_rm.overbook.dynamic import DynamicOverbookPolicy
 from airline_rm.overbook.static import authorised_bookings
 from airline_rm.sim.engine import SimResult, simulate
 from airline_rm.stats.compare import paired_gain
 
 LEVELS = (100, 102, 104, 106, 108, 110, 112, 115, 120)
+DYNAMIC_LIMIT = 130
+"""Room given to the dynamic program. It stops far below."""
 DEPARTURES = 2000
 MARGINAL_FARE = 200.0
 """Fare of the class that gains seats when the limit rises: the third class at factor 1.5."""
@@ -19,6 +23,7 @@ MARGINAL_FARE = 200.0
 
 @dataclass(frozen=True, slots=True)
 class LevelRow:
+    policy: str
     authorised: int
     chosen_by_rule: bool
     gain: float
@@ -64,10 +69,13 @@ def rule_level(scenario: Scenario) -> int:
 
 def _run(level: int, departures: int, seed: int) -> tuple[int, SimResult]:
     scenario = scenario_s5()
-    policy = EMSRbPolicy(scenario, 20)
+    dynamic = level == DYNAMIC_LIMIT
+    policy: SellerPolicy = (
+        DynamicOverbookPolicy(scenario, level) if dynamic else EMSRbPolicy(scenario, 20)
+    )
     return level, simulate(
         scenario,
-        {"EMSR-b": policy},
+        {"p": policy},
         n_departures=departures,
         seed=seed,
         authorised={"LEG": level},
@@ -77,7 +85,7 @@ def _run(level: int, departures: int, seed: int) -> tuple[int, SimResult]:
 def run_overbook(seed: int, departures: int = DEPARTURES) -> OverbookReport:
     scenario = scenario_s5()
     chosen = rule_level(scenario)
-    levels = sorted({*LEVELS, chosen})
+    levels = sorted({*LEVELS, chosen, DYNAMIC_LIMIT})
     with ProcessPoolExecutor(min(len(levels), os.cpu_count() or 1)) as pool:
         jobs = [pool.submit(_run, level, departures, seed) for level in levels]
         runs = dict(job.result() for job in jobs)
@@ -90,6 +98,7 @@ def run_overbook(seed: int, departures: int = DEPARTURES) -> OverbookReport:
         passengers = float(run.seats_sold.sum() + run.denied.sum())
         rows.append(
             LevelRow(
+                "Dynamic program" if level == DYNAMIC_LIMIT else "EMSR-b",
                 level,
                 level == chosen,
                 gain.estimate,
@@ -119,15 +128,19 @@ def overbook_markdown(report: OverbookReport) -> str:
         f"made on the first day cancel, {100 * report.refund_share:.0f}% refund, "
         f"{report.denied_cost:g} per denied passenger.",
         "",
-        "| Seats sold up to | Net revenue vs 100 (95% CI) | Denied per 10,000 | Empty seats |",
-        "|---|---|---|---|",
+        "| Policy | Sold up to | Net revenue vs 100 (95% CI) | Denied per 10k | Empty seats |",
+        "|---|---|---|---|---|",
     ]
     for r in report.rows:
         label = f"**{r.authorised}** (rule)" if r.chosen_by_rule else str(r.authorised)
+        if r.policy == "Dynamic program":
+            label = "its own choice"
         gain = (
             "baseline"
             if r.authorised == 100
             else f"{100 * r.gain:+.1f}% ({100 * r.gain_low:+.1f}%, {100 * r.gain_high:+.1f}%)"
         )
-        lines.append(f"| {label} | {gain} | {r.denied_per_10k:.0f} | {r.empty_seats:.1f} |")
+        lines.append(
+            f"| {r.policy} | {label} | {gain} | {r.denied_per_10k:.0f} | {r.empty_seats:.1f} |"
+        )
     return "\n".join(lines) + "\n"
