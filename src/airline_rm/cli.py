@@ -8,6 +8,7 @@ from pathlib import Path
 
 from airline_rm.bench import EXPERIMENTS, to_markdown
 from airline_rm.bench_estimators import estimator_markdown, run_unconstrain
+from airline_rm.bench_overbook import overbook_markdown, run_overbook
 
 
 def _clean(value: object) -> object:
@@ -25,7 +26,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="airline-rm")
     commands = parser.add_subparsers(dest="command", required=True)
     bench = commands.add_parser("bench", help="run a reproducible experiment")
-    bench.add_argument("experiment", choices=sorted([*EXPERIMENTS, "unconstrain"]))
+    bench.add_argument("experiment", choices=sorted([*EXPERIMENTS, "unconstrain", "overbook"]))
     bench.add_argument("--departures", type=int, default=4000)
     bench.add_argument("--seed", type=int, default=20270101)
     bench.add_argument("--out", type=Path, default=Path("benchmarks/results"))
@@ -33,6 +34,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.experiment == "unconstrain":
         estimators = run_unconstrain(seed=args.seed)
         content, table = estimators.as_dict(), estimator_markdown(estimators)
+    elif args.experiment == "overbook":
+        overbooking = run_overbook(args.seed)
+        content, table = overbooking.as_dict(), overbook_markdown(overbooking)
     else:
         report = EXPERIMENTS[args.experiment].run(args.departures, args.seed)
         content, table = report.as_dict(), to_markdown(report)
